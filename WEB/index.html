@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ナンバーズ データ表示</title>
+<style>
+  body { font-family: sans-serif; margin: 1rem; }
+  form, .pager { margin-bottom: 1rem; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  .wrap { overflow-x: auto; }
+  table { border-collapse: collapse; white-space: nowrap; }
+  th, td { border: 1px solid #ccc; padding: .25rem .5rem; text-align: right; }
+  th { background: #f0f0f0; position: sticky; top: 0; }
+  td:nth-child(2), td:nth-child(3) { text-align: center; }
+  .test-tools { margin-bottom: 1rem; }
+  .test-tools pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>ナンバーズ データ表示</h1>
+<section class="test-tools" aria-labelledby="test-heading">
+  <h2 id="test-heading">Pythonテスト</h2>
+  <button id="run-tests" type="button">テストを実行</button>
+  <pre id="test-output" aria-live="polite"></pre>
+</section>
+<form id="form">
+  <select id="table">
+    <option value="num3">ナンバーズ3</option>
+    <option value="num4">ナンバーズ4</option>
+  </select>
+  <input id="q" type="search" placeholder="抽選日・当選数字で検索">
+  <select id="limit">
+    <option>25</option><option selected>50</option><option>100</option><option>500</option>
+  </select>
+  <button type="submit">表示</button>
+</form>
+<div class="pager">
+  <button id="prev" type="button">前へ</button>
+  <span id="info"></span>
+  <button id="next" type="button">次へ</button>
+</div>
+<div class="wrap"><table><thead></thead><tbody></tbody></table></div>
+<script>
+const $ = id => document.getElementById(id);
+let offset = 0, total = 0;
+
+async function load() {
+  const params = new URLSearchParams({
+    table: $("table").value, q: $("q").value, limit: $("limit").value, offset
+  });
+  $("info").textContent = "読み込み中...";
+  try {
+    const res = await fetch("/cgi-bin/num_api.py?" + params);
+    if (!res.ok) throw new Error(res.status);
+    const d = await res.json();
+    total = d.total;
+    const head = $("table").nextElementSibling;
+    const thead = document.querySelector("thead"), tbody = document.querySelector("tbody");
+    thead.replaceChildren();
+    tbody.replaceChildren();
+    const tr = document.createElement("tr");
+    d.columns.forEach(c => { const th = document.createElement("th"); th.textContent = c; tr.append(th); });
+    thead.append(tr);
+    d.rows.forEach(r => {
+      const row = document.createElement("tr");
+      r.forEach(v => { const td = document.createElement("td"); td.textContent = v ?? ""; row.append(td); });
+      tbody.append(row);
+    });
+    const from = total ? d.offset + 1 : 0;
+    $("info").textContent = `${from}-${d.offset + d.rows.length} / ${total} 件`;
+    $("prev").disabled = d.offset === 0;
+    $("next").disabled = d.offset + d.limit >= total;
+  } catch (e) {
+    $("info").textContent = "取得に失敗しました: " + e.message;
+  }
+}
+
+$("form").addEventListener("submit", e => { e.preventDefault(); offset = 0; load(); });
+$("prev").addEventListener("click", () => { offset = Math.max(0, offset - +$("limit").value); load(); });
+$("next").addEventListener("click", () => { offset += +$("limit").value; load(); });
+$("run-tests").addEventListener("click", async () => {
+  const button = $("run-tests"), output = $("test-output");
+  button.disabled = true;
+  output.textContent = "テスト実行中...";
+  try {
+    const response = await fetch("/cgi-bin/run_tests.py", { method: "POST" });
+    const result = await response.json();
+    output.textContent = `${result.success ? "成功" : "失敗"}\n${result.output}`;
+  } catch (error) {
+    output.textContent = `実行に失敗しました: ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+});
+load();
+</script>
+</body>
+</html>
