@@ -68,3 +68,7 @@ branch 'main' set up to track 'origin/main'.
 データそのものだったので、SSDではなく、HDDに保存したかったので、
 この様にしてみたが、githubにコピーされなくてよかったと思う。
 
+/home/XXXX/code/code/.git　が出来上がってしまっていた。なぜ？
+消して、改めて、CLIでgit commit -m "xxxx"そして、git pushしたら、反映した。
+
+これをvs code側でできる？
