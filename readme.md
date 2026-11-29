@@ -72,3 +72,4 @@ branch 'main' set up to track 'origin/main'.
 消して、改めて、CLIでgit commit -m "xxxx"そして、git pushしたら、反映した。
 
 これをvs code側でできる？
+できてた。最初できなかったのは何？わからん。
