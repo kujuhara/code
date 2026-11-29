@@ -73,3 +73,6 @@ branch 'main' set up to track 'origin/main'.
 
 これをvs code側でできる？
 できてた。最初できなかったのは何？わからん。
+
+ctrl-,で設定画面を出して、検索で、git.postCommitCommandを書く。noneからpushに変更すると、
+コミットした後、すぐに更新できるらしい。
