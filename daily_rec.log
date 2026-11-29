@@ -1,0 +1,56 @@
+Traceback (most recent call last):
+  File "/home/kuzuhara/code/daily_rec.py", line 493, in <module>
+    main()
+    ~~~~^^
+  File "/home/kuzuhara/code/daily_rec.py", line 490, in main
+    record(number, video_url, mv_path / f"{number}.mp4")
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kuzuhara/code/daily_rec.py", line 403, in record
+    pyautogui.click(click_x, click_y)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/kuzuhara/v/lib/python3.14/site-packages/pyautogui/__init__.py", line 593, in wrapper
+    failSafeCheck()
+    ~~~~~~~~~~~~~^^
+  File "/home/kuzuhara/v/lib/python3.14/site-packages/pyautogui/__init__.py", line 1734, in failSafeCheck
+    raise FailSafeException(
+        "PyAutoGUI fail-safe triggered from mouse moving to a corner of the screen. To disable this fail-safe, set pyautogui.FAILSAFE to False. DISABLING FAIL-SAFE IS NOT RECOMMENDED."
+    )
+pyautogui.FailSafeException: PyAutoGUI fail-safe triggered from mouse moving to a corner of the screen. To disable this fail-safe, set pyautogui.FAILSAFE to False. DISABLING FAIL-SAFE IS NOT RECOMMENDED.
+Traceback (most recent call last):
+  File "/home/kuzuhara/code/daily_rec.py", line 493, in <module>
+    main()
+    ~~~~^^
+  File "/home/kuzuhara/code/daily_rec.py", line 490, in main
+    record(number, video_url, mv_path / f"{number}.mp4")
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kuzuhara/code/daily_rec.py", line 403, in record
+    pyautogui.click(click_x, click_y)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/kuzuhara/v/lib/python3.14/site-packages/pyautogui/__init__.py", line 593, in wrapper
+    failSafeCheck()
+    ~~~~~~~~~~~~~^^
+  File "/home/kuzuhara/v/lib/python3.14/site-packages/pyautogui/__init__.py", line 1734, in failSafeCheck
+    raise FailSafeException(
+        "PyAutoGUI fail-safe triggered from mouse moving to a corner of the screen. To disable this fail-safe, set pyautogui.FAILSAFE to False. DISABLING FAIL-SAFE IS NOT RECOMMENDED."
+    )
+pyautogui.FailSafeException: PyAutoGUI fail-safe triggered from mouse moving to a corner of the screen. To disable this fail-safe, set pyautogui.FAILSAFE to False. DISABLING FAIL-SAFE IS NOT RECOMMENDED.
+Traceback (most recent call last):
+  File "/home/kuzuhara/code/daily_rec.py", line 493, in <module>
+    main()
+    ~~~~^^
+  File "/home/kuzuhara/code/daily_rec.py", line 490, in main
+    record(number, video_url, mv_path / f"{number}.mp4")
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kuzuhara/code/daily_rec.py", line 403, in record
+    pyautogui.click(click_x, click_y)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/kuzuhara/v/lib/python3.14/site-packages/pyautogui/__init__.py", line 593, in wrapper
+    failSafeCheck()
+    ~~~~~~~~~~~~~^^
+  File "/home/kuzuhara/v/lib/python3.14/site-packages/pyautogui/__init__.py", line 1734, in failSafeCheck
+    raise FailSafeException(
+        "PyAutoGUI fail-safe triggered from mouse moving to a corner of the screen. To disable this fail-safe, set pyautogui.FAILSAFE to False. DISABLING FAIL-SAFE IS NOT RECOMMENDED."
+    )
+pyautogui.FailSafeException: PyAutoGUI fail-safe triggered from mouse moving to a corner of the screen. To disable this fail-safe, set pyautogui.FAILSAFE to False. DISABLING FAIL-SAFE IS NOT RECOMMENDED.
+Saved 7123.mp4 (51420884 bytes)
+Saved 7124.mp4 (52238544 bytes)

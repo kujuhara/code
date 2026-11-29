@@ -1,0 +1,26 @@
+Saved numbers3.html: 当せん番号案内(ナンバーズ3) | みずほ銀行 (116056 bytes)
+Saved numbers4.html: 当せん番号案内(ナンバーズ4) | みずほ銀行 (105984 bytes)
+Traceback (most recent call last):
+  File "/home/kuzuhara/code/daily_1.py", line 158, in <module>
+    main()
+    ~~~~^^
+  File "/home/kuzuhara/code/daily_1.py", line 145, in main
+    documents = fetch_pages(browser)
+  File "/home/kuzuhara/code/daily_1.py", line 95, in fetch_pages
+    browser.command("WebDriver:Navigate", {"url": url})
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kuzuhara/code/daily_1.py", line 57, in command
+    response = self._read_packet()
+  File "/home/kuzuhara/code/daily_1.py", line 46, in _read_packet
+    char = self._read_exactly(1)
+  File "/home/kuzuhara/code/daily_1.py", line 36, in _read_exactly
+    chunk = self.connection.recv(remaining)
+TimeoutError: timed out
+Saved numbers3.html: 当せん番号案内(ナンバーズ3) | みずほ銀行 (123193 bytes)
+Saved numbers4.html: 当せん番号案内(ナンバーズ4) | みずほ銀行 (111806 bytes)
+Saved numbers3.html: 当せん番号案内(ナンバーズ3) | みずほ銀行 (123213 bytes)
+Saved numbers4.html: 当せん番号案内(ナンバーズ4) | みずほ銀行 (111846 bytes)
+Saved numbers3.html: 当せん番号案内(ナンバーズ3) | みずほ銀行 (127062 bytes)
+Saved numbers4.html: 当せん番号案内(ナンバーズ4) | みずほ銀行 (115039 bytes)
+Saved numbers3.html: 当せん番号案内(ナンバーズ3) | みずほ銀行 (132849 bytes)
+Saved numbers4.html: 当せん番号案内(ナンバーズ4) | みずほ銀行 (120190 bytes)
