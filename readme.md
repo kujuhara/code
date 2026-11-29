@@ -76,3 +76,5 @@ branch 'main' set up to track 'origin/main'.
 
 ctrl-,で設定画面を出して、検索で、git.postCommitCommandを書く。noneからpushに変更すると、
 コミットした後、すぐに更新できるらしい。
+。。。できたね。
+
