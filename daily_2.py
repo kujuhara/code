@@ -4,6 +4,7 @@ import sqlite3
 from html.parser import HTMLParser
 from pathlib import Path
 
+# daily_1.pyで取得したHTMLを解析して、ナンバーズの抽選結果を処理するためのコード
 
 PAGES = (
     (

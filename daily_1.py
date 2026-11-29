@@ -8,7 +8,6 @@ import tempfile
 import time
 from pathlib import Path
 
-
 MARIONETTE_HOST = "127.0.0.1"
 MARIONETTE_PORT = 2828
 PAGES = (
@@ -16,6 +15,8 @@ PAGES = (
     ("numbers4.html", "https://www.mizuhobank.co.jp/takarakuji/check/numbers/numbers4/index.html", "ナンバーズ4"),
 )
 
+# 以上の、みずほ銀行の宝くじページ内のNUMBERS３、４の抽選結果ページから、
+# HTMLを取得して検証するためのコードです。
 
 class Marionette:
     def __init__(self, connection):
@@ -83,7 +84,7 @@ def stop_firefox(process):
         return
     process.terminate()
     try:
-        process.wait(timeout=10)
+        process.wait(timeout=5) #元は10秒
     except subprocess.TimeoutExpired:
         process.kill()
         process.wait()
