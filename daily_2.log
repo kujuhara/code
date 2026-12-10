@@ -8,3 +8,29 @@ num3: inserted=1, updated=18, processed=19
 num4: inserted=1, updated=18, processed=19
 num3: inserted=1, updated=19, processed=20
 num4: inserted=1, updated=19, processed=20
+num3: inserted=1, updated=20, processed=21
+num4: inserted=1, updated=20, processed=21
+num3: inserted=1, updated=0, processed=1
+num4: inserted=1, updated=0, processed=1
+num3: inserted=1, updated=1, processed=2
+num4: inserted=1, updated=1, processed=2
+Traceback (most recent call last):
+  File "/home/kuzuhara/code/daily_2.py", line 260, in <module>
+    main()
+    ~~~~^^
+  File "/home/kuzuhara/code/daily_2.py", line 241, in main
+    records = parse_result_page(html_path, product_name, prizes)
+  File "/home/kuzuhara/code/daily_2.py", line 140, in parse_result_page
+    values["No"] = parse_draw_number(row[1])
+                   ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/kuzuhara/code/daily_2.py", line 104, in parse_draw_number
+    raise ValueError(f"Invalid draw number: {value!r}")
+ValueError: Invalid draw number: ''
+num3: inserted=2, updated=2, processed=4
+num4: inserted=2, updated=2, processed=4
+num3: inserted=1, updated=4, processed=5
+num4: inserted=1, updated=4, processed=5
+num3: inserted=1, updated=5, processed=6
+num4: inserted=1, updated=5, processed=6
+num3: inserted=1, updated=6, processed=7
+num4: inserted=1, updated=6, processed=7
