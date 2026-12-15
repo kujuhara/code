@@ -16,6 +16,9 @@ from urllib.parse import urlsplit
 
 from daily_1 import Marionette
 
+# DBから、指定されたまたは、最新の動画URLを取得し、
+# 動画をFirefoxで呼び出し、クリック操作をしながら、
+# ffmpegで画面を録画するスクリプト
 
 VIDEO_HOST = "api01-platform.stream.co.jp"
 VIDEO_PATH_PREFIX = "/apiservice/plt3/"

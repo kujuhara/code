@@ -6,6 +6,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
+# みずほ銀行ではなく、宝くじサイトのバックナンバーページから、
+# 宝くじの当選番号動画のURLを取得するスクリプト
 
 PAGE_URL = "https://www.takarakuji-dream.jp/takarakuji/backnumber"
 VIDEO_MARKER = "/ds/bk/num"

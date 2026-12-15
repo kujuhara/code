@@ -1,4 +1,4 @@
-#!/home/kuzuhara/.pyenv/shims/python3
+#!/home/kuzuhara/v/bin/python3
 import argparse
 import time
 import obsws_python as obs
