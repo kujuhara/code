@@ -1,6 +1,7 @@
 #!/home/kuzuhara/v/bin/python3
 import argparse
 import json
+import math
 import re
 import sqlite3
 import unicodedata
@@ -26,7 +27,8 @@ RESULT_PATTERN = (
 def load_audio_segments(database_path, number):
     with sqlite3.connect(database_path) as connection:
         row = connection.execute(
-            "SELECT transcript_json FROM audio_analysis WHERE No = ?", (number,)
+            "SELECT transcript_json, witness1_name, witness2_name "
+            "FROM audio_analysis WHERE No = ?", (number,)
         ).fetchone()
     if row is None:
         raise ValueError(
@@ -35,7 +37,7 @@ def load_audio_segments(database_path, number):
     segments = json.loads(row[0])
     if not segments:
         raise ValueError(f"No={number} has an empty audio transcript.")
-    return segments
+    return segments, row[1:]
 
 
 def group_segments(segments):
@@ -217,6 +219,17 @@ def formatted_angle(angle):
     return f"{round(angle) % 360:03d}"
 
 
+def formatted_angle_difference(previous, current):
+    if previous == "UNK" or current == "UNK":
+        return "UNK"
+    return formatted_angle((int(current) - int(previous)) % 360)
+
+
+def winning_digit_angle(disk_index, digit, zero_angle):
+    offset = kaiseki.NUMBER_ORDERS_CLOCKWISE[disk_index - 1].index(digit) * 36
+    return kaiseki.reported_angles(None, zero_angle, None, offset)[1]
+
+
 def recognize_zero(frame, center, radius, disk_index, osaka):
     detector = (
         kaiseki.detect_osaka_zero_from_digit_order
@@ -289,12 +302,89 @@ def track_zero(reference_frame, current_frame, center, radius, reference_angle):
     return round((reference_angle + rotation["rotation_degrees"]) % 360, 3)
 
 
-def save_crop(path, frame, center, radius):
+def save_crop(path, frame, center, radius, initial_angle, final_angle, hit_angle):
     path.parent.mkdir(parents=True, exist_ok=True)
+    crop = crop_disk(frame, center, radius).copy()
+    half_size = round(radius * 1.08)
+    local_center = (
+        center[0] - max(0, center[0] - half_size),
+        center[1] - max(0, center[1] - half_size),
+    )
+    for angle, color, width in (
+        (initial_angle, (255, 0, 0), 6),
+        (final_angle, (255, 0, 255), 4),
+        (hit_angle, (0, 0, 255), 2),
+    ):
+        if angle is None:
+            continue
+        radians = math.radians(angle)
+        endpoint = (
+            round(local_center[0] + radius * 0.85 * math.cos(radians)),
+            round(local_center[1] + radius * 0.85 * math.sin(radians)),
+        )
+        cv2.line(crop, local_center, endpoint, color, width, cv2.LINE_AA)
+    cv2.circle(crop, local_center, 3, (0, 0, 255), -1, cv2.LINE_AA)
     if not cv2.imwrite(
-        str(path), crop_disk(frame, center, radius), [cv2.IMWRITE_JPEG_QUALITY, 95]
+        str(path), crop, [cv2.IMWRITE_JPEG_QUALITY, 95]
     ):
         raise RuntimeError(f"Could not write dial image: {path}")
+
+
+ANGLE_LINE_PATTERN = re.compile(
+    r"^(NUM[34]) 円盤(\d+): 初期角度=(\d{3}|UNK)度, "
+    r"最終角度=(\d{3}|UNK)度, あたり角度=(\d{3}|UNK)度, "
+    r"あたり数字=(\d)$"
+)
+
+
+def previous_angles(video_path, number, venue, database_path):
+    previous_path = video_path.parent.parent / str(number - 1) / "angle.txt"
+    if previous_path.exists():
+        lines = previous_path.read_text(encoding="utf-8").splitlines()
+        if not lines or lines[0] != f"会場: {venue}":
+            print(f"Warning: previous angle file has a different or unknown venue: {previous_path}")
+            return {}
+        previous = {}
+        for line in lines[1:]:
+            match = ANGLE_LINE_PATTERN.fullmatch(line)
+            if not match:
+                raise ValueError(f"Invalid angle record in {previous_path}: {line}")
+            game, disk, _initial, final, hit, _digit = match.groups()
+            previous[game.lower(), int(disk)] = (final, hit)
+        return previous
+
+    with sqlite3.connect(database_path) as connection:
+        tables = {
+            row[0]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' "
+                "AND name IN ('draw_analysis', 'disk_measurements')"
+            )
+        }
+        if tables != {"draw_analysis", "disk_measurements"}:
+            return {}
+        rows = connection.execute(
+            "SELECT m.game, m.disk_index, m.final_angle_degrees, m.arrow_angle_degrees "
+            "FROM disk_measurements AS m JOIN draw_analysis AS d ON m.No = d.No "
+            "WHERE m.No = ? AND d.venue = ?",
+            (number - 1, venue),
+        ).fetchall()
+    if rows:
+        print(f"Previous angle.txt missing; using No={number - 1} database measurements.")
+    return {
+        (game, disk): (formatted_angle(final), formatted_angle(hit))
+        for game, disk, final, hit in rows
+    }
+
+
+def remove_old_crops(directory, current_names):
+    generated_name = re.compile(
+        r"^(?:NUM[34]_)?[1-7](?:S_(?:\d{3}|UNK)|"
+        r"E_(?:\d{3}|UNK)\((?:\d{3}|UNK)\):\[\d\])\.jpg$"
+    )
+    for path in directory.iterdir():
+        if path.name not in current_names and generated_name.fullmatch(path.name):
+            path.unlink()
 
 
 def append_summary(transcript_path, lines):
@@ -311,7 +401,7 @@ def append_summary(transcript_path, lines):
 
 def analyze(video_path, number, audio_database, source_database):
     results = kaiseki.get_source_results(source_database, number)
-    segments = load_audio_segments(audio_database, number)
+    segments, witnesses = load_audio_segments(audio_database, number)
     fps, duration = kaiseki.video_info(video_path)
     centers, radii, calibration_time, confidence, disk_count = (
         kaiseki.detect_dial_layout(video_path)
@@ -424,6 +514,20 @@ def analyze(video_path, number, audio_database, source_database):
 
     picture_directory = video_path.parent / "PIC"
     lines = [f"会場: {'大阪' if osaka else '東京'}"]
+    angle_lines = [f"会場: {venue}"]
+    previous = previous_angles(video_path, number, venue, audio_database)
+    if not previous:
+        print(f"Warning: no previous measurements for No={number - 1}, venue={venue}.")
+    report_lines = [
+        f"立会人1: {witnesses[0] or 'UNK'}",
+        f"立会人2: {witnesses[1] or 'UNK'}",
+        f"前回: No={number - 1}",
+        f"会場: {venue}",
+    ]
+    for index, name in enumerate(witnesses, 1):
+        if not name:
+            print(f"Warning: witness {index} was not detected by kaiseki_audio.")
+    current_names = set()
     for game in ("num3", "num4"):
         for disk_index in layout[game]:
             key = (game, disk_index)
@@ -432,9 +536,8 @@ def analyze(video_path, number, audio_database, source_database):
             initial_angle = kaiseki.clockwise_image_direction(initial_zero.get(key))
             after_angle = kaiseki.clockwise_image_direction(final_zero.get(key))
             digit = kaiseki.result_for_disk(results, disk_index, disk_count, game)[1]
-            arrow_angle, arrow_digit, ocr_digit, arrow_confidence = recognize_hit_arrow(
-                hit_frames[key], center, radius, disk_index, hit_zero.get(key), digit
-            )
+            hit_zero_angle = hit_zero.get(key)
+            hit_angle = winning_digit_angle(disk_index, digit, hit_zero_angle)
             stage_prefix = f"{game.upper()}_" if osaka else ""
             initial_name = (
                 f"{stage_prefix}{disk_index}S_{formatted_angle(initial_angle)}.jpg"
@@ -444,30 +547,54 @@ def analyze(video_path, number, audio_database, source_database):
                 frames[f"initial_{game}"],
                 center,
                 radius,
+                initial_angle,
+                after_angle,
+                hit_angle,
             )
             hit_name = (
                 f"{stage_prefix}{disk_index}E_"
-                f"{formatted_angle(kaiseki.clockwise_image_direction(hit_zero.get(key)))}"
-                f"({formatted_angle(arrow_angle)}):[{digit}].jpg"
+                f"{formatted_angle(kaiseki.clockwise_image_direction(hit_zero_angle))}"
+                f"({formatted_angle(hit_angle)}):[{digit}].jpg"
             )
-            save_crop(picture_directory / hit_name, hit_frames[key], center, radius)
+            save_crop(
+                picture_directory / hit_name, hit_frames[key], center, radius,
+                initial_angle, after_angle, hit_angle,
+            )
+            current_names.update((initial_name, hit_name))
             lines.append(
                 f"{game.upper()} 円盤{disk_index}: 初期角度={formatted_angle(initial_angle)}度, "
                 f"あたり後角度={formatted_angle(after_angle)}度, "
-                f"あたり矢角度={formatted_angle(arrow_angle)}度, "
-                f"矢印位置数字={arrow_digit or 'UNK'}, "
-                f"矢印位置OCR={ocr_digit or 'UNK'}, "
-                f"矢印信頼度={arrow_confidence:.2f}, 当選数字={digit}"
+                f"あたり角度={formatted_angle(hit_angle)}度, 当選数字={digit}"
+            )
+            angle_lines.append(
+                f"{game.upper()} 円盤{disk_index}: 初期角度={formatted_angle(initial_angle)}度, "
+                f"最終角度={formatted_angle(after_angle)}度, "
+                f"あたり角度={formatted_angle(hit_angle)}度, あたり数字={digit}"
+            )
+            previous_final, previous_hit = previous.get(key, ("UNK", "UNK"))
+            current_initial = formatted_angle(initial_angle)
+            difference = formatted_angle_difference(previous_final, current_initial)
+            report_lines.append(
+                f"{game.upper()} 円盤{disk_index}: 前回の最終角度={previous_final}度, "
+                f"今回の初期角度={current_initial}度, 差分角度={difference}度, "
+                f"今回の最終角度={formatted_angle(after_angle)}度, "
+                f"前回のあたり角度={previous_hit}度, "
+                f"今回のあたり角度={formatted_angle(hit_angle)}度, あたり数字={digit}"
             )
             print(
                 f"{game} disk {disk_index}: initial={formatted_angle(initial_angle)}, "
                 f"after={formatted_angle(after_angle)}, "
-                f"arrow={formatted_angle(arrow_angle)}, "
-                f"position digit={arrow_digit or 'UNK'}, OCR={ocr_digit or 'UNK'}, "
-                f"winning digit={digit}"
+                f"hit={formatted_angle(hit_angle)}, winning digit={digit}"
             )
 
+    (video_path.parent / "angle.txt").write_text(
+        "\n".join(angle_lines) + "\n", encoding="utf-8"
+    )
+    (video_path.parent / "kaiseki.txt").write_text(
+        "\n".join(report_lines) + "\n", encoding="utf-8"
+    )
     append_summary(video_path.with_suffix(".txt"), lines)
+    remove_old_crops(picture_directory, current_names)
     print(f"Saved dial crops to {picture_directory}")
 
 
