@@ -54,3 +54,7 @@ num3: inserted=1, updated=15, processed=16
 num4: inserted=1, updated=15, processed=16
 num3: inserted=1, updated=16, processed=17
 num4: inserted=1, updated=16, processed=17
+num3: inserted=1, updated=17, processed=18
+num4: inserted=1, updated=17, processed=18
+num3: inserted=1, updated=18, processed=19
+num4: inserted=1, updated=18, processed=19

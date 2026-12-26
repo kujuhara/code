@@ -28,6 +28,7 @@ except ImportError:
 MODEL_NAME = "small"
 DISK_COUNT = 7
 OSAKA_DISK_COUNT = 4
+GAME_NAME_PATTERN = r"ナン[バパ]ー(?:ズ)?{number}(?![0-9])"
 NUMBER_ORDERS_CLOCKWISE = (
     "0123456789",
     "0741852963",
@@ -450,11 +451,16 @@ def find_witness(transcript_segments):
     return first["name"], first["time_seconds"], first["transcript"]
 
 
+def mentions_game(text, game):
+    pattern = GAME_NAME_PATTERN.format(number=game[-1])
+    return bool(re.search(pattern, normalize_text(text)))
+
+
 def find_initial_candidate(transcript_segments, first_event_time, game="num3"):
     candidates = []
     for segment in transcript_segments:
         text = normalize_text(segment["text"])
-        if f"ナンバーズ{game[-1]}" in text and "準備" in text and segment["start"] < first_event_time:
+        if mentions_game(text, game) and "準備" in text and segment["start"] < first_event_time:
             candidates.append(min(segment["end"], first_event_time))
     if candidates:
         return max(candidates)
@@ -880,6 +886,13 @@ def detect_dial_layout(video_path, search_seconds=120, sample_interval=5):
             )
         centers = [(round(x), round(y)) for x, y, _radius in circles]
         radii = [round(radius) for _x, _y, radius in circles]
+        # Hough can mistake a dial's inner circle for its outer edge.
+        median_radius = statistics.median(radii)
+        radii = [
+            round(median_radius) if abs(radius - median_radius) > median_radius * 0.15
+            else radius
+            for radius in radii
+        ]
         return centers, radii, calibration_time, confidence, detected_count
     finally:
         capture.release()
@@ -980,6 +993,7 @@ def dial_occlusion_ratio(frame, center, radius):
 
 def visible_dial_layout_count(frame, centers, radii):
     edges = cv2.Canny(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), 50, 150)
+    edges = cv2.dilate(edges, np.ones((7, 7), dtype=np.uint8))
     height, width = edges.shape
     angles = np.deg2rad(np.arange(0, 360, 3))
     visible = 0
@@ -992,7 +1006,7 @@ def visible_dial_layout_count(frame, centers, radii):
             if not np.any(valid):
                 continue
             coverage.extend((edges[y[valid], x[valid]] > 0).tolist())
-        if coverage and np.mean(coverage) >= 0.12:
+        if coverage and np.mean(coverage) >= 0.45:
             visible += 1
     return visible
 

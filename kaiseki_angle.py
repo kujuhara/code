@@ -16,12 +16,33 @@ EVIDENCE_DIRECTORY = "kaiseki_evidence"
 OUTPUT_DATABASE = "kaiseki.db"
 SOURCE_DATABASE = "num.db"
 ARROW_DETECTION_MIN_CONFIDENCE = 0.38
+NEARBY_FRAME_SEARCH_SECONDS = 3.0
+STATIONARY_ROTATION_TOLERANCE = 6.0
+STATIONARY_MATCH_MIN_CONFIDENCE = 0.85
 DIGIT_TOKEN_PATTERN = re.compile(r"レイ|れい|[0-9零〇一二三四五六七八九]")
 RESULT_PATTERN = (
-    r"ナンバーズ{number}.*?(?:中線数字|抽せん数字|抽選数字|当せん数字|"
-    r"当選数字)は[、,]?([0-9、,零〇一二三四五六七八九レイれい]+?)"
+    r"(?:"
+    + kaiseki.GAME_NAME_PATTERN
+    + r".*?|(?<![0-9]){number}の)(?:中線数字|抽せん数字|抽選数字|当せん数字|"
+    r"当選数字)は[、,]?((?:レイ|れい|[0-9零〇一二三四五六七八九])"
+    r"(?:[、,.]?(?:レイ|れい|[0-9零〇一二三四五六七八九]))*)"
     r"(?:に決まりました|当選金額|[。．.]|$)"
 )
+REDRAW_PATTERN = re.compile(r"やり直(?:し|す|して|され)|再抽選")
+REDRAW_DISK_PATTERN = re.compile(
+    r"(?<![0-9])(?:丸|まる|マル|0|〇|○|◯)"
+    r"(?P<digit>[1-7])(?P=digit)?(?:の|ノ|ロ)?(?:抽選|中線)[機期器]"
+    r"|(?:丸|まる|マル)(?P<name>いち|イチ|に|ニ|さん|サン|"
+    r"よん|ヨン|し|シ|ご|ゴ|ろく|ロク|なな|ナナ|一|二|三|四|五|六|七)"
+    r"(?:の|ノ|ロ)?(?:抽選|中線)[機期器]"
+    r"|円盤(?P<disk>[1-7一二三四五六七])"
+    r"|(?P<number>[1-7一二三四五六七])番(?:の)?(?:円盤|抽選機)"
+)
+REDRAW_DIGIT_NAMES = {
+    "いち": 1, "イチ": 1, "に": 2, "ニ": 2, "さん": 3, "サン": 3,
+    "よん": 4, "ヨン": 4, "し": 4, "シ": 4, "ご": 5, "ゴ": 5,
+    "ろく": 6, "ロク": 6, "なな": 7, "ナナ": 7,
+}
 
 
 def load_audio_segments(database_path, number):
@@ -80,40 +101,99 @@ def segment_time(ranges, offset):
     return ranges[-1][2]["start"] if ranges else 0.0
 
 
-def find_game_events(segments, results, disk_count):
+def find_redraws(segments, disk_count):
+    layout = kaiseki.game_disk_indices(disk_count)
+    redraws = {}
+    for text, ranges, _start, _end in group_segments(segments):
+        previous_end = 0
+        for marker in REDRAW_PATTERN.finditer(text):
+            context = text[previous_end:marker.start()]
+            previous_end = marker.end()
+            matches = list(REDRAW_DISK_PATTERN.finditer(context))
+            indices = set()
+            for match in matches:
+                token = next(value for value in match.groupdict().values() if value)
+                normalized = kaiseki.normalize_digit(token)
+                indices.add(int(normalized) if normalized else REDRAW_DIGIT_NAMES[token])
+            marker_segment = next(
+                segment for start, end, segment in ranges
+                if start <= marker.start() < end
+            )
+            time = segment_time(ranges, marker.end() - 1)
+            if len(indices) != 1:
+                raise ValueError(
+                    f"Could not identify the redrawn dial at {time:.1f}s: {context}. "
+                    "Correct the audio transcript before analyzing."
+                )
+            disk_index = indices.pop()
+            preparations = [
+                (segment["start"], game)
+                for segment in segments
+                for game in ("num3", "num4")
+                if segment["start"] <= marker_segment["start"]
+                and kaiseki.mentions_game(segment["text"], game)
+                and "準備" in kaiseki.normalize_text(segment["text"])
+            ]
+            possible_games = [game for game, disks in layout.items() if disk_index in disks]
+            if preparations:
+                game = max(preparations)[1]
+                if game not in possible_games:
+                    raise ValueError(
+                        f"Redrawn dial {disk_index} does not belong to {game} "
+                        f"at {time:.1f}s; review the audio transcript."
+                    )
+            elif len(possible_games) == 1:
+                game = possible_games[0]
+            else:
+                raise ValueError(
+                    f"Could not identify the game for redrawn dial {disk_index} "
+                    f"at {time:.1f}s; review the audio transcript."
+                )
+            redraws.setdefault((game, disk_index), []).append(time)
+    return redraws
+
+
+def find_game_events(segments, results, disk_count, redraws=None):
     groups = group_segments(segments)
     layout = kaiseki.game_disk_indices(disk_count)
     events = []
     for game in ("num3", "num4"):
+        last_redraw = max(
+            (time for (redraw_game, _disk), times in (redraws or {}).items()
+             if redraw_game == game for time in times),
+            default=0.0,
+        )
         disk_indices = layout[game]
         expected = results[game]
         pattern = re.compile(RESULT_PATTERN.format(number=game[-1]))
         result_group = None
         result_match = None
         for group in groups:
-            match = pattern.search(group[0])
-            if not match:
-                continue
-            tokens = digit_tokens(match.group(1))
-            announced = "".join(digit for _offset, digit in tokens)
-            if len(tokens) != len(disk_indices):
-                continue
-            result_group, result_match = group, match
-            if announced != expected:
-                print(
-                    f"Warning: transcript says {announced} for {game}; "
-                    f"num.db says {expected}. Using num.db."
-                )
-            break
+            for match in pattern.finditer(group[0]):
+                if segment_time(group[1], match.start(1)) < last_redraw:
+                    continue
+                tokens = digit_tokens(match.group(1))
+                announced = "".join(digit for _offset, digit in tokens)
+                if len(tokens) != len(disk_indices):
+                    continue
+                result_group, result_match = group, match
+                if announced != expected:
+                    print(
+                        f"Warning: transcript says {announced} for {game}; "
+                        f"num.db says {expected}. Using num.db."
+                    )
+                break
+            if result_group is not None:
+                break
         if result_group is None:
             raise ValueError(f"Could not find the {game} result announcement.")
 
         prep_start = 0.0
-        prep_phrase = f"ナンバーズ{game[-1]}"
         for segment in segments:
             text = kaiseki.normalize_text(segment["text"])
-            if prep_phrase in text and "準備" in text:
+            if kaiseki.mentions_game(text, game) and "準備" in text:
                 prep_start = segment["start"]
+        prep_start = max(prep_start, last_redraw)
         result_start = result_group[2]
         drawing_group = None
         for group in groups:
@@ -155,13 +235,18 @@ def find_game_events(segments, results, disk_count):
 
 
 def choose_frame_times(
-    video_path, segments, events, disk_count, duration, fps, centers, radii
+    video_path, segments, events, disk_count, duration, fps, centers, radii,
+    initial_events=None,
 ):
     layout = kaiseki.game_disk_indices(disk_count)
     times = {}
     for game in ("num3", "num4"):
         game_events = [event for event in events if event.game == game]
-        first_event = min(event.asr_time_seconds for event in game_events)
+        first_event = min(
+            event.asr_time_seconds
+            for event in (initial_events if initial_events is not None else events)
+            if event.game == game
+        )
         candidate = kaiseki.find_initial_candidate(segments, first_event, game)
         times[f"initial_{game}"], _confidence = kaiseki.select_best_frame_time(
             video_path,
@@ -291,6 +376,97 @@ def recognize_hit_arrow(frame, center, radius, disk_index, zero_angle, expected_
     )
 
 
+def nearby_zero_frame(
+    video_path, frame, time_seconds, center, radius, disk_index, osaka,
+    centers, radii, fps, duration, minimum_time, frame_cache, zero_cache,
+):
+    if getattr(recognize_zero, "ocr_engine", None) is None:
+        return None, frame, time_seconds
+    target_index = round(time_seconds * fps)
+    step = max(1, round(fps * 0.5))
+    max_offset = math.floor(NEARBY_FRAME_SEARCH_SECONDS * fps)
+    required_visible = len(centers) - (len(centers) == kaiseki.OSAKA_DISK_COUNT)
+    for offset in range(step, max_offset + 1, step):
+        for index in (target_index + offset, target_index - offset):
+            candidate_time = index / fps
+            if (
+                candidate_time < minimum_time
+                or not 0 <= candidate_time < duration
+                or abs(candidate_time - time_seconds) > NEARBY_FRAME_SEARCH_SECONDS
+            ):
+                continue
+            if index not in frame_cache:
+                frame_cache[index] = kaiseki.frame_at(video_path, candidate_time)
+            candidate = frame_cache[index]
+            if kaiseki.visible_dial_layout_count(candidate, centers, radii) < required_visible:
+                continue
+            rotation = kaiseki.estimate_dial_rotation(frame, candidate, center, radius)
+            if (
+                rotation is None
+                or rotation["confidence"] < STATIONARY_MATCH_MIN_CONFIDENCE
+                or abs((rotation["rotation_degrees"] + 180) % 360 - 180)
+                > STATIONARY_ROTATION_TOLERANCE
+            ):
+                continue
+            cache_key = (index, disk_index)
+            if cache_key not in zero_cache:
+                zero_cache[cache_key] = recognize_zero(
+                    candidate, center, radius, disk_index, osaka
+                )
+            angle = zero_cache[cache_key]
+            if angle is not None:
+                print(
+                    f"disk {disk_index}: using nearby frame at {candidate_time:.2f}s "
+                    f"instead of {time_seconds:.2f}s"
+                )
+                return angle, candidate, candidate_time
+    return None, frame, time_seconds
+
+
+def track_stationary_zero(reference_frame, current_frame, center, radius, reference_angle):
+    if reference_angle is None:
+        return None
+    rotation = kaiseki.estimate_dial_rotation(
+        reference_frame, current_frame, center, radius
+    )
+    if (
+        rotation is None
+        or rotation["confidence"] < STATIONARY_MATCH_MIN_CONFIDENCE
+        or abs((rotation["rotation_degrees"] + 180) % 360 - 180)
+        > STATIONARY_ROTATION_TOLERANCE
+    ):
+        return None
+    return round((reference_angle + rotation["rotation_degrees"]) % 360, 3)
+
+
+def recognize_projected_winning_digit(
+    frame, center, radius, disk_index, zero_angle, expected_digit, ocr_engine
+):
+    if zero_angle is None or ocr_engine is None:
+        return None, 0.0
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    direction = kaiseki.expected_winning_angle(disk_index, expected_digit, zero_angle)
+    patches = [
+        kaiseki.zero_digit_ocr_patch(gray, center, radius, direction + offset)
+        for offset in (-4, -2, 0, 2, 4)
+    ]
+    recognized, _elapsed = ocr_engine.text_recognizer(patches)
+    readings = {}
+    for text, confidence in recognized or ():
+        digit = kaiseki.normalize_digit(unicodedata.normalize("NFKC", text).strip())
+        if digit is not None and confidence >= 0.65:
+            readings.setdefault(digit, []).append(float(confidence))
+    if not readings:
+        return None, 0.0
+    ranked = sorted(
+        readings.items(), key=lambda item: (len(item[1]), sum(item[1])), reverse=True
+    )
+    digit, scores = ranked[0]
+    if len(scores) < 2 or (len(ranked) > 1 and len(scores) == len(ranked[1][1])):
+        return None, 0.0
+    return digit, sum(scores) / len(scores)
+
+
 def track_zero(reference_frame, current_frame, center, radius, reference_angle):
     if reference_angle is None:
         return None
@@ -332,49 +508,80 @@ def save_crop(path, frame, center, radius, initial_angle, final_angle, hit_angle
 
 ANGLE_LINE_PATTERN = re.compile(
     r"^(NUM[34]) 円盤(\d+): 初期角度=(\d{3}|UNK)度, "
-    r"最終角度=(\d{3}|UNK)度, あたり角度=(\d{3}|UNK)度, "
+    r"最終角度=(\d{3}|UNK)(?:（(?:[2-9２-９]|[1-9１-９][0-9０-９]+)）)?度, "
+    r"あたり角度=(\d{3}|UNK)度, "
     r"あたり数字=(\d)$"
 )
 
 
 def previous_angles(video_path, number, venue, database_path):
-    previous_path = video_path.parent.parent / str(number - 1) / "angle.txt"
-    if previous_path.exists():
-        lines = previous_path.read_text(encoding="utf-8").splitlines()
-        if not lines or lines[0] != f"会場: {venue}":
-            print(f"Warning: previous angle file has a different or unknown venue: {previous_path}")
-            return {}
-        previous = {}
-        for line in lines[1:]:
-            match = ANGLE_LINE_PATTERN.fullmatch(line)
-            if not match:
-                raise ValueError(f"Invalid angle record in {previous_path}: {line}")
-            game, disk, _initial, final, hit, _digit = match.groups()
-            previous[game.lower(), int(disk)] = (final, hit)
-        return previous
-
-    with sqlite3.connect(database_path) as connection:
-        tables = {
-            row[0]
-            for row in connection.execute(
-                "SELECT name FROM sqlite_master WHERE type='table' "
-                "AND name IN ('draw_analysis', 'disk_measurements')"
+    database_path = Path(database_path)
+    connection = sqlite3.connect(database_path) if database_path.exists() else None
+    try:
+        tables = set()
+        if connection is not None:
+            tables = {
+                row[0]
+                for row in connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' "
+                    "AND name IN ('draw_analysis', 'disk_measurements')"
+                )
+            }
+        for previous_number in range(number - 1, 0, -1):
+            previous_path = video_path.parent.parent / str(previous_number) / "angle.txt"
+            lines = (
+                previous_path.read_text(encoding="utf-8").splitlines()
+                if previous_path.exists() else None
             )
-        }
-        if tables != {"draw_analysis", "disk_measurements"}:
-            return {}
-        rows = connection.execute(
-            "SELECT m.game, m.disk_index, m.final_angle_degrees, m.arrow_angle_degrees "
-            "FROM disk_measurements AS m JOIN draw_analysis AS d ON m.No = d.No "
-            "WHERE m.No = ? AND d.venue = ?",
-            (number - 1, venue),
-        ).fetchall()
-    if rows:
-        print(f"Previous angle.txt missing; using No={number - 1} database measurements.")
-    return {
-        (game, disk): (formatted_angle(final), formatted_angle(hit))
-        for game, disk, final, hit in rows
-    }
+            if lines is not None:
+                if not lines or lines[0] not in ("会場: tokyo", "会場: osaka"):
+                    raise ValueError(f"Invalid or missing venue in {previous_path}")
+                previous_venue = lines[0].removeprefix("会場: ")
+            elif "draw_analysis" in tables:
+                row = connection.execute(
+                    "SELECT venue FROM draw_analysis WHERE No = ?", (previous_number,)
+                ).fetchone()
+                previous_venue = row[0] if row else None
+            else:
+                previous_venue = None
+
+            if previous_venue not in ("tokyo", "osaka"):
+                print(f"Warning: venue for No={previous_number} is unknown.")
+                return None, {}
+            if previous_venue != venue:
+                if venue == "tokyo" and previous_venue == "osaka":
+                    continue
+                return None, {}
+            if lines is not None:
+                previous = {}
+                for line in lines[1:]:
+                    match = ANGLE_LINE_PATTERN.fullmatch(line)
+                    if not match:
+                        raise ValueError(f"Invalid angle record in {previous_path}: {line}")
+                    game, disk, _initial, final, hit, _digit = match.groups()
+                    previous[game.lower(), int(disk)] = (final, hit)
+                return previous_number, previous
+
+            rows = []
+            if "disk_measurements" in tables:
+                rows = connection.execute(
+                    "SELECT game, disk_index, final_angle_degrees, arrow_angle_degrees "
+                    "FROM disk_measurements WHERE No = ?",
+                    (previous_number,),
+                ).fetchall()
+            if rows:
+                print(
+                    f"Previous angle.txt missing; using No={previous_number} "
+                    "database measurements."
+                )
+            return previous_number, {
+                (game, disk): (formatted_angle(final), formatted_angle(hit))
+                for game, disk, final, hit in rows
+            }
+        return None, {}
+    finally:
+        if connection is not None:
+            connection.close()
 
 
 def remove_old_crops(directory, current_names):
@@ -412,9 +619,15 @@ def analyze(video_path, number, audio_database, source_database):
         f"layout confidence={confidence:.2f} ({calibration_time:.1f}s)"
     )
 
-    events = find_game_events(segments, results, disk_count)
+    redraws = find_redraws(segments, disk_count)
+    initial_events = find_game_events(segments, results, disk_count)
+    events = (
+        find_game_events(segments, results, disk_count, redraws)
+        if redraws else initial_events
+    )
     times = choose_frame_times(
-        video_path, segments, events, disk_count, duration, fps, centers, radii
+        video_path, segments, events, disk_count, duration, fps, centers, radii,
+        initial_events=initial_events,
     )
     frames = {
         key: kaiseki.frame_at(video_path, value) for key, value in times.items()
@@ -422,7 +635,11 @@ def analyze(video_path, number, audio_database, source_database):
     initial_zero = {}
     final_zero = {}
     hit_zero = {}
+    final_frames = {}
+    final_frame_times = {}
     hit_frames = {}
+    nearby_frames = {}
+    nearby_zeroes = {}
     layout = kaiseki.game_disk_indices(disk_count)
     osaka = venue == "osaka"
     recognize_zero.ocr_engine = (
@@ -443,6 +660,20 @@ def analyze(video_path, number, audio_database, source_database):
             final_zero[game, disk_index] = recognize_zero(
                 frames[f"final_{game}"], center, radius, disk_index, osaka
             )
+            final_frames[game, disk_index] = frames[f"final_{game}"]
+            final_frame_times[game, disk_index] = times[f"final_{game}"]
+            if final_zero[game, disk_index] is None:
+                (
+                    final_zero[game, disk_index],
+                    final_frames[game, disk_index],
+                    final_frame_times[game, disk_index],
+                ) = nearby_zero_frame(
+                    video_path, final_frames[game, disk_index],
+                    final_frame_times[game, disk_index], center, radius,
+                    disk_index, osaka, centers, radii, fps, duration,
+                    max(event.asr_time_seconds for event in events if event.game == game),
+                    nearby_frames, nearby_zeroes,
+                )
         for event in (event for event in events if event.game == game):
             center = centers[event.disk_index - 1]
             radius = radii[event.disk_index - 1]
@@ -456,6 +687,18 @@ def analyze(video_path, number, audio_database, source_database):
                 event.disk_index,
                 osaka,
             )
+            if hit_zero[game, event.disk_index] is None:
+                (
+                    hit_zero[game, event.disk_index],
+                    hit_frames[game, event.disk_index],
+                    event.hit_time_seconds,
+                ) = nearby_zero_frame(
+                    video_path, hit_frames[game, event.disk_index],
+                    event.hit_time_seconds, center, radius, event.disk_index,
+                    osaka, centers, radii, fps, duration,
+                    max(0.0, event.asr_time_seconds - 2.0),
+                    nearby_frames, nearby_zeroes,
+                )
 
     for disk_index in range(1, disk_count + 1):
         for game in ("num3", "num4"):
@@ -482,46 +725,39 @@ def analyze(video_path, number, audio_database, source_database):
                     initial_reference_angle,
                 )
 
-            if osaka and game == "num4" and disk_index > 1:
-                final_reference_frame = frames["final_num3"]
-                final_reference_angle = final_zero.get(("num3", disk_index))
-            else:
-                final_reference_frame = initial_reference_frame
-                final_reference_angle = initial_zero.get(key)
-            if final_zero.get(key) is None:
-                final_zero[key] = track_zero(
-                    final_reference_frame,
-                    frames[f"final_{game}"],
-                    center,
-                    radius,
-                    final_reference_angle,
-                )
-
-            if osaka and game == "num4" and disk_index > 1:
-                hit_reference_frame = frames["final_num3"]
-                hit_reference_angle = final_zero.get(("num3", disk_index))
-            else:
-                hit_reference_frame = initial_reference_frame
-                hit_reference_angle = initial_reference_angle
-            if hit_zero.get(key) is None:
-                hit_zero[key] = track_zero(
-                    hit_reference_frame,
-                    hit_frames[key],
-                    center,
-                    radius,
-                    hit_reference_angle,
+            event = next(
+                event for event in events
+                if event.game == game and event.disk_index == disk_index
+            )
+            if abs(final_frame_times[key] - event.hit_time_seconds) <= NEARBY_FRAME_SEARCH_SECONDS:
+                if final_zero.get(key) is None:
+                    final_zero[key] = track_stationary_zero(
+                        hit_frames[key], final_frames[key], center, radius,
+                        hit_zero.get(key),
+                    )
+                if hit_zero.get(key) is None:
+                    hit_zero[key] = track_stationary_zero(
+                        final_frames[key], hit_frames[key], center, radius,
+                        final_zero.get(key),
+                    )
+            if final_zero.get(key) is None or hit_zero.get(key) is None:
+                print(
+                    f"Warning: disk {disk_index} {game} zero position could not "
+                    "be verified after the draw."
                 )
 
     picture_directory = video_path.parent / "PIC"
     lines = [f"会場: {'大阪' if osaka else '東京'}"]
     angle_lines = [f"会場: {venue}"]
-    previous = previous_angles(video_path, number, venue, audio_database)
+    previous_number, previous = previous_angles(
+        video_path, number, venue, audio_database
+    )
     if not previous:
-        print(f"Warning: no previous measurements for No={number - 1}, venue={venue}.")
+        print(f"Warning: no previous measurements for venue={venue}.")
     report_lines = [
         f"立会人1: {witnesses[0] or 'UNK'}",
         f"立会人2: {witnesses[1] or 'UNK'}",
-        f"前回: No={number - 1}",
+        f"前回: No={previous_number}" if previous_number is not None else "前回: UNK",
         f"会場: {venue}",
     ]
     for index, name in enumerate(witnesses, 1):
@@ -535,9 +771,33 @@ def analyze(video_path, number, audio_database, source_database):
             radius = radii[disk_index - 1]
             initial_angle = kaiseki.clockwise_image_direction(initial_zero.get(key))
             after_angle = kaiseki.clockwise_image_direction(final_zero.get(key))
+            redraw_count = len(redraws.get(key, ()))
+            final_angle_text = formatted_angle(after_angle)
+            if redraw_count:
+                count_text = str(redraw_count + 1).translate(
+                    str.maketrans("0123456789", "０１２３４５６７８９")
+                )
+                final_angle_text += f"（{count_text}）"
             digit = kaiseki.result_for_disk(results, disk_index, disk_count, game)[1]
             hit_zero_angle = hit_zero.get(key)
             hit_angle = winning_digit_angle(disk_index, digit, hit_zero_angle)
+            ocr_digit, ocr_confidence = recognize_projected_winning_digit(
+                hit_frames[key], center, radius, disk_index, hit_zero_angle,
+                digit, recognize_zero.ocr_engine,
+            )
+            if ocr_digit is None:
+                print(f"disk {disk_index}: projected winning digit OCR was inconclusive.")
+            elif ocr_digit != digit:
+                print(
+                    f"Warning: disk {disk_index} projected digit OCR reads "
+                    f"{ocr_digit}, expected {digit} (confidence={ocr_confidence:.2f}); "
+                    "review the image."
+                )
+            else:
+                print(
+                    f"disk {disk_index}: projected digit OCR reads {ocr_digit} "
+                    f"(confidence={ocr_confidence:.2f}; arrow not independently checked)."
+                )
             stage_prefix = f"{game.upper()}_" if osaka else ""
             initial_name = (
                 f"{stage_prefix}{disk_index}S_{formatted_angle(initial_angle)}.jpg"
@@ -563,12 +823,12 @@ def analyze(video_path, number, audio_database, source_database):
             current_names.update((initial_name, hit_name))
             lines.append(
                 f"{game.upper()} 円盤{disk_index}: 初期角度={formatted_angle(initial_angle)}度, "
-                f"あたり後角度={formatted_angle(after_angle)}度, "
+                f"あたり後角度={final_angle_text}度, "
                 f"あたり角度={formatted_angle(hit_angle)}度, 当選数字={digit}"
             )
             angle_lines.append(
                 f"{game.upper()} 円盤{disk_index}: 初期角度={formatted_angle(initial_angle)}度, "
-                f"最終角度={formatted_angle(after_angle)}度, "
+                f"最終角度={final_angle_text}度, "
                 f"あたり角度={formatted_angle(hit_angle)}度, あたり数字={digit}"
             )
             previous_final, previous_hit = previous.get(key, ("UNK", "UNK"))
@@ -577,13 +837,13 @@ def analyze(video_path, number, audio_database, source_database):
             report_lines.append(
                 f"{game.upper()} 円盤{disk_index}: 前回の最終角度={previous_final}度, "
                 f"今回の初期角度={current_initial}度, 差分角度={difference}度, "
-                f"今回の最終角度={formatted_angle(after_angle)}度, "
+                f"今回の最終角度={final_angle_text}度, "
                 f"前回のあたり角度={previous_hit}度, "
                 f"今回のあたり角度={formatted_angle(hit_angle)}度, あたり数字={digit}"
             )
             print(
                 f"{game} disk {disk_index}: initial={formatted_angle(initial_angle)}, "
-                f"after={formatted_angle(after_angle)}, "
+                f"after={final_angle_text}, "
                 f"hit={formatted_angle(hit_angle)}, winning digit={digit}"
             )
 
