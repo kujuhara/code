@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 import numpy as np
 
+import kaiseki
 from kaiseki_angle import (
     nearby_zero_frame,
     recognize_hit_arrow,
@@ -13,6 +14,15 @@ from kaiseki_angle import (
 
 
 class HitArrowTests(unittest.TestCase):
+    def test_zero_candidate_requires_two_other_matching_digits(self):
+        self.assertIsNone(
+            kaiseki.select_zero_sequence_candidate([(0.9, 36, 2, 0.7)])[0]
+        )
+        self.assertEqual(
+            kaiseki.select_zero_sequence_candidate([(0.9, 214, 3, 0.3)])[0],
+            214,
+        )
+
     def test_arrow_slot_digit_is_checked_against_ocr(self):
         class FakeOcr:
             def text_recognizer(self, _patches):

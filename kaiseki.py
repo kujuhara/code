@@ -1752,7 +1752,7 @@ def select_zero_sequence_candidate(candidates, minimum_score=0.2, minimum_margin
     margin = best_score - ranked[1][0] if len(ranked) > 1 else best_score
     if (
         best_score < minimum_score
-        or best_matches < 2
+        or best_matches < 3
         or margin < minimum_margin
     ):
         return None, best_score, margin
