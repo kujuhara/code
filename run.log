@@ -1,0 +1,851 @@
+No=7102: tokyo, 7 dials, layout confidence=0.89 (20.0s)
+Warning: witness 2 was not detected by kaiseki_audio.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=248, after=338, hit=300, winning digit=9
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=122, after=120, hit=300, winning digit=5
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=260, after=334, hit=262, winning digit=2
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=154, after=178, hit=214, winning digit=3
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=068, after=316, hit=278, winning digit=9
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=006, after=076（２）, hit=222, winning digit=8
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=110, after=108, hit=252, winning digit=6
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7102/PIC
+Updated angle summary: 231 records.
+No=7103: tokyo, 7 dials, layout confidence=0.91 (10.0s)
+Warning: witness 2 was not detected by kaiseki_audio.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=176, after=094, hit=312, winning digit=6
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=022, after=200, hit=308, winning digit=1
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=292, after=188, hit=296, winning digit=7
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=154, after=078, hit=222, winning digit=2
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=332, after=142, hit=288, winning digit=4
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=112, after=316, hit=208, winning digit=9
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=024, after=302, hit=266, winning digit=1
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7103/PIC
+Updated angle summary: 238 records.
+No=7104: tokyo, 7 dials, layout confidence=0.87 (110.0s)
+Traceback (most recent call last):
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 899, in <module>
+    main()
+    ~~~~^^
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 888, in main
+    analyze(
+    ~~~~~~~^
+        video_path,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        source_database,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 616, in analyze
+    initial_events = find_game_events(segments, results, disk_count)
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 190, in find_game_events
+    raise ValueError(f"Could not find the {game} result announcement.")
+ValueError: Could not find the num3 result announcement.
+No=7105: tokyo, 7 dials, layout confidence=0.87 (25.0s)
+disk 3: zero position uncertain (confidence=0.02, margin=0.94)
+disk 3: using nearby frame at 103.00s instead of 102.00s
+disk 3: zero position uncertain (confidence=0.08, margin=0.57)
+disk 3: zero position uncertain (confidence=0.10, margin=1.32)
+disk 3: using nearby frame at 99.00s instead of 100.00s
+Warning: venue for No=7104 is unknown.
+Warning: no previous measurements for venue=tokyo.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=136, after=284, hit=326, winning digit=1
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=120, after=190, hit=300, winning digit=1
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=104, after=294, hit=294, winning digit=0
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=032, after=212, hit=212, winning digit=0
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=138, after=244, hit=280, winning digit=1
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=042, after=130, hit=202, winning digit=4
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=036, after=234, hit=268, winning digit=9
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7105/PIC
+Updated angle summary: 245 records.
+No=7106: tokyo, 7 dials, layout confidence=0.91 (20.0s)
+Warning: witness 1 was not detected by kaiseki_audio.
+Warning: witness 2 was not detected by kaiseki_audio.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=184, after=056, hit=310, winning digit=7
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=008, after=142, hit=322, winning digit=5
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=178, after=030, hit=282, winning digit=3
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=222, after=038, hit=220, winning digit=5
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=328, after=008, hit=298, winning digit=8
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=088, after=192, hit=228, winning digit=7
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=092, after=248, hit=248, winning digit=0
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7106/PIC
+Updated angle summary: 252 records.
+No=7107: tokyo, 7 dials, layout confidence=0.89 (5.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=238, after=146, hit=324, winning digit=5
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=194, after=352, hit=316, winning digit=3
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=144, after=024, hit=276, winning digit=3
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=158, after=262, hit=226, winning digit=7
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=156, after=128, hit=308, winning digit=5
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=120, after=144, hit=216, winning digit=4
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=212, after=294, hit=258, winning digit=1
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7107/PIC
+Updated angle summary: 259 records.
+No=7108: tokyo, 7 dials, layout confidence=0.92 (25.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=308, after=112, hit=328, winning digit=6
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=100, after=170, hit=316, winning digit=8
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=100, after=248, hit=284, winning digit=9
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=240, after=334（２）, hit=226, winning digit=1
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=028, after=092, hit=308, winning digit=6
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=190, after=284, hit=212, winning digit=6
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=254, after=050, hit=266, winning digit=4
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7108/PIC
+Updated angle summary: 266 records.
+No=7109: tokyo, 7 dials, layout confidence=0.89 (20.0s)
+disk 3: zero position uncertain (confidence=0.56, margin=0.33)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=322, after=356, hit=318, winning digit=9
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=270, after=222, hit=294, winning digit=4
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=UNK, after=182, hit=294, winning digit=7
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=204, after=078, hit=218, winning digit=2
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=306, after=130, hit=274, winning digit=4
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=322, after=102, hit=210, winning digit=1
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=336, after=236, hit=272, winning digit=9
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7109/PIC
+Updated angle summary: 273 records.
+No=7110: tokyo, 7 dials, layout confidence=0.88 (10.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=192, after=258, hit=330, winning digit=2
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=344, after=326, hit=326, winning digit=0
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=050, after=110, hit=290, winning digit=5
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=258, after=336, hit=232, winning digit=1
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=060, after=010, hit=298, winning digit=8
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=148, after=144, hit=214, winning digit=4
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=328, after=024, hit=276, winning digit=3
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7110/PIC
+Updated angle summary: 280 records.
+No=7111: tokyo, 7 dials, layout confidence=0.88 (30.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=124, after=098, hit=314, winning digit=6
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=338, after=222, hit=294, winning digit=4
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=352, after=330, hit=294, winning digit=1
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=112, after=348, hit=234, winning digit=1
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=094, after=254, hit=288, winning digit=1
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=120, after=262, hit=226, winning digit=3
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=244, after=122, hit=266, winning digit=6
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7111/PIC
+Updated angle summary: 287 records.
+No=7112: tokyo, 7 dials, layout confidence=0.88 (55.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=356, after=100, hit=316, winning digit=6
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=018, after=036, hit=324, winning digit=6
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=168, after=260, hit=260, winning digit=0
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=136, after=338, hit=232, winning digit=1
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=006, after=060, hit=276, winning digit=6
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=020, after=140, hit=212, winning digit=4
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=146, after=316, hit=280, winning digit=1
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7112/PIC
+Updated angle summary: 294 records.
+No=7113: tokyo, 7 dials, layout confidence=0.87 (10.0s)
+Warning: witness 2 was not detected by kaiseki_audio.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=072, after=248, hit=318, winning digit=2
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=080, after=166, hit=310, winning digit=8
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=234, after=030, hit=282, winning digit=3
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=054, after=032, hit=212, winning digit=5
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=210, after=050, hit=300, winning digit=7
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=306, after=204, hit=204, winning digit=0
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=356, after=300, hit=268, winning digit=1
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7113/PIC
+Updated angle summary: 301 records.
+No=7114: tokyo, 7 dials, layout confidence=0.91 (55.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=198, after=086, hit=306, winning digit=6
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=142, after=290, hit=290, winning digit=0
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=244, after=114, hit=294, winning digit=5
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=006, after=188, hit=220, winning digit=3
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=256, after=308, hit=272, winning digit=9
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=188, after=280, hit=208, winning digit=6
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=044, after=262（２）, hit=262, winning digit=0
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7114/PIC
+Updated angle summary: 308 records.
+No=7115: tokyo, 7 dials, layout confidence=0.88 (30.0s)
+disk 3: zero position uncertain (confidence=0.40, margin=0.51)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=192, after=094, hit=310, winning digit=6
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=264, after=066, hit=318, winning digit=9
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=UNK, after=040, hit=292, winning digit=3
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=052, after=134, hit=208, winning digit=6
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=078, after=036, hit=290, winning digit=7
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=196, after=134（２）, hit=204, winning digit=4
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=256, after=320, hit=246, winning digit=2
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7115/PIC
+Updated angle summary: 315 records.
+No=7116: tokyo, 7 dials, layout confidence=0.88 (60.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=080, after=308, hit=308, winning digit=0
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=220, after=010, hit=298, winning digit=6
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=012, after=236, hit=272, winning digit=9
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=034, after=330, hit=222, winning digit=1
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=024, after=188, hit=296, winning digit=3
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=156, after=000, hit=216, winning digit=2
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=224, after=126, hit=270, winning digit=6
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7116/PIC
+Updated angle summary: 322 records.
+No=7117: tokyo, 7 dials, layout confidence=0.91 (75.0s)
+disk 7: zero position uncertain (confidence=1.64, margin=0.06)
+disk 7: zero position uncertain (confidence=1.70, margin=0.03)
+disk 7: using nearby frame at 217.00s instead of 218.00s
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=118, after=136, hit=316, winning digit=5
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=064, after=356, hit=320, winning digit=3
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=072, after=078, hit=292, winning digit=4
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=146, after=290, hit=220, winning digit=4
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=316, after=328, hit=290, winning digit=9
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=200, after=254, hit=218, winning digit=3
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=286, after=038, hit=252, winning digit=4
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7117/PIC
+Updated angle summary: 329 records.
+No=7118: tokyo, 7 dials, layout confidence=0.91 (10.0s)
+Traceback (most recent call last):
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 899, in <module>
+    main()
+    ~~~~^^
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 888, in main
+    analyze(
+    ~~~~~~~^
+        video_path,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        source_database,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 616, in analyze
+    initial_events = find_game_events(segments, results, disk_count)
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 190, in find_game_events
+    raise ValueError(f"Could not find the {game} result announcement.")
+ValueError: Could not find the num4 result announcement.
+No=7119: tokyo, 7 dials, layout confidence=0.88 (10.0s)
+disk 7: zero position uncertain (confidence=0.14, margin=0.48)
+disk 4: zero position uncertain (confidence=-0.46, margin=-0.46)
+disk 4: using nearby frame at 197.00s instead of 196.00s
+Warning: venue for No=7118 is unknown.
+Warning: no previous measurements for venue=tokyo.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=208, after=008, hit=330, winning digit=9
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=268, after=320, hit=284, winning digit=3
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=302, after=082, hit=298, winning digit=4
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=068, after=174, hit=246, winning digit=6
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=174, after=142, hit=286, winning digit=4
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=332, after=346, hit=202, winning digit=2
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=UNK, after=094, hit=274, winning digit=5
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7119/PIC
+Updated angle summary: 336 records.
+No=7120: tokyo, 7 dials, layout confidence=0.88 (35.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=346, after=080, hit=332, winning digit=7
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=026, after=028, hit=316, winning digit=6
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=270, after=352, hit=280, winning digit=2
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=096, after=068, hit=214, winning digit=2
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=126, after=324, hit=286, winning digit=9
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=316, after=204, hit=240, winning digit=7
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=296, after=246, hit=282, winning digit=9
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7120/PIC
+Updated angle summary: 343 records.
+No=7121: tokyo, 7 dials, layout confidence=0.88 (100.0s)
+Warning: witness 1 was not detected by kaiseki_audio.
+Warning: witness 2 was not detected by kaiseki_audio.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=278, after=028, hit=314, winning digit=8
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=016, after=024, hit=312, winning digit=6
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=312, after=040, hit=294, winning digit=3
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=108, after=354, hit=246, winning digit=1
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=232, after=020（２）, hit=306, winning digit=8
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=120, after=274, hit=204, winning digit=6
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=188, after=040, hit=256, winning digit=4
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7121/PIC
+Updated angle summary: 350 records.
+No=7122: tokyo, 7 dials, layout confidence=0.89 (5.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=210, after=108, hit=324, winning digit=6
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=032, after=186, hit=294, winning digit=1
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=078, after=314, hit=278, winning digit=1
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=020, after=122, hit=230, winning digit=9
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=206, after=182, hit=288, winning digit=3
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=196, after=210, hit=208, winning digit=0
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=292, after=008, hit=262, winning digit=3
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7122/PIC
+Updated angle summary: 357 records.
+No=7123: tokyo, 7 dials, layout confidence=0.89 (75.0s)
+Traceback (most recent call last):
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 899, in <module>
+    main()
+    ~~~~^^
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 888, in main
+    analyze(
+    ~~~~~~~^
+        video_path,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        source_database,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 621, in analyze
+    times = choose_frame_times(
+        video_path, segments, events, disk_count, duration, fps, centers, radii,
+        initial_events=initial_events,
+    )
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 263, in choose_frame_times
+    times[f"final_{game}"], _confidence = kaiseki.select_best_frame_time(
+                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        video_path,
+        ^^^^^^^^^^^
+    ...<7 lines>...
+        minimum_time=last_event,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/kuzuhara/code/kaiseki.py", line 1088, in select_best_frame_time
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Could not find a frame showing at least 7 of 7 dials within 30 seconds of 250.6s
+No=7124: tokyo, 7 dials, layout confidence=0.91 (55.0s)
+disk 1: zero position uncertain (confidence=0.04, margin=0.04)
+disk 2: zero position uncertain (confidence=0.00, margin=0.00)
+disk 3: zero position uncertain (confidence=0.00, margin=0.00)
+disk 4: zero position uncertain (confidence=0.00, margin=0.00)
+disk 5: zero position uncertain (confidence=0.00, margin=0.00)
+disk 6: zero position uncertain (confidence=0.00, margin=0.00)
+disk 7: zero position uncertain (confidence=0.00, margin=0.00)
+disk 7: zero position uncertain (confidence=0.00, margin=0.00)
+disk 7: zero position uncertain (confidence=0.00, margin=0.00)
+disk 7: zero position uncertain (confidence=-0.72, margin=-0.72)
+disk 7: zero position uncertain (confidence=0.00, margin=0.00)
+disk 7: zero position uncertain (confidence=-0.08, margin=-0.08)
+disk 7: zero position uncertain (confidence=0.00, margin=0.00)
+disk 7: zero position uncertain (confidence=-0.08, margin=-0.08)
+disk 7: zero position uncertain (confidence=-0.13, margin=-0.13)
+disk 7: zero position uncertain (confidence=0.00, margin=0.00)
+disk 7: zero position uncertain (confidence=0.00, margin=0.00)
+Warning: disk 7 num4 zero position could not be verified after the draw.
+Warning: venue for No=7123 is unknown.
+Warning: no previous measurements for venue=tokyo.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=UNK, after=226, hit=298, winning digit=2
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=UNK, after=278, hit=314, winning digit=7
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=UNK, after=174, hit=282, winning digit=7
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=UNK, after=058, hit=202, winning digit=2
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=UNK, after=084, hit=300, winning digit=6
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=UNK, after=030, hit=210, winning digit=5
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=UNK, after=UNK, hit=UNK, winning digit=0
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7124/PIC
+Updated angle summary: 364 records.
+No=7125: tokyo, 7 dials, layout confidence=0.89 (15.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=264, after=036, hit=324, winning digit=8
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=320, after=000, hit=324, winning digit=3
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=244, after=032, hit=284, winning digit=3
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=284, after=110, hit=218, winning digit=9
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=330, after=104, hit=284, winning digit=5
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=060, after=156, hit=232, winning digit=4
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=346, after=192, hit=264, winning digit=8
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7125/PIC
+Updated angle summary: 371 records.
+No=7126: tokyo, 7 dials, layout confidence=0.89 (25.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=032, after=272, hit=308, winning digit=1
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=056, after=208, hit=316, winning digit=1
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=228, after=102, hit=282, winning digit=5
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=042, after=288, hit=216, winning digit=4
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=118, after=234, hit=306, winning digit=2
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=114, after=280, hit=208, winning digit=6
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=318, after=186, hit=258, winning digit=8
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7126/PIC
+Updated angle summary: 378 records.
+No=7127: tokyo, 7 dials, layout confidence=0.88 (5.0s)
+disk 6: zero position uncertain (confidence=0.15, margin=0.15)
+disk 6: zero position uncertain (confidence=0.00, margin=0.00)
+disk 6: zero position uncertain (confidence=0.00, margin=0.00)
+disk 6: zero position uncertain (confidence=0.00, margin=0.00)
+disk 6: zero position uncertain (confidence=0.15, margin=0.15)
+Warning: disk 6 num4 zero position could not be verified after the draw.
+Warning: witness 1 was not detected by kaiseki_audio.
+Warning: witness 2 was not detected by kaiseki_audio.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=148, after=136, hit=316, winning digit=5
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=312, after=204, hit=312, winning digit=1
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=124, after=094, hit=274, winning digit=5
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=188, after=294, hit=220, winning digit=4
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=288, after=268, hit=304, winning digit=1
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=192, after=UNK, hit=UNK, winning digit=0
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=228, after=316, hit=280, winning digit=1
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7127/PIC
+Updated angle summary: 385 records.
+No=7128: tokyo, 7 dials, layout confidence=0.87 (75.0s)
+disk 4: zero position uncertain (confidence=0.00, margin=0.00)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=218, after=128, hit=238, winning digit=3
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=234, after=260, hit=296, winning digit=7
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=298, after=040, hit=256, winning digit=4
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=UNK, after=260, hit=224, winning digit=7
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=156, after=146, hit=288, winning digit=4
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=076, after=114, hit=222, winning digit=1
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=014, after=116, hit=258, winning digit=6
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7128/PIC
+Updated angle summary: 392 records.
+No=7129: tokyo, 7 dials, layout confidence=0.90 (5.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=208, after=110, hit=256, winning digit=4
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=200, after=272, hit=236, winning digit=3
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=088, after=088, hit=304, winning digit=4
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=294, after=334, hit=262, winning digit=4
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=096, after=358, hit=214, winning digit=6
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=028, after=148, hit=292, winning digit=8
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=244, after=056, hit=200, winning digit=6
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7129/PIC
+Updated angle summary: 399 records.
+No=7130: tokyo, 7 dials, layout confidence=0.88 (100.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=060, after=212, hit=246, winning digit=1
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=130, after=098, hit=244, winning digit=8
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=162, after=060, hit=312, winning digit=3
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=194, after=126, hit=270, winning digit=2
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=106, after=246, hit=210, winning digit=9
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=054, after=064, hit=280, winning digit=2
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=212, after=268, hit=236, winning digit=1
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7130/PIC
+Updated angle summary: 406 records.
+No=7131: tokyo, 7 dials, layout confidence=0.89 (35.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=240, after=216, hit=252, winning digit=1
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=264, after=048, hit=228, winning digit=5
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=342, after=070, hit=320, winning digit=3
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=260, after=150, hit=294, winning digit=2
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=090, after=190, hit=226, winning digit=1
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=108, after=086, hit=296, winning digit=2
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=210, after=232, hit=232, winning digit=0
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7131/PIC
+Updated angle summary: 413 records.
+No=7132: tokyo, 7 dials, layout confidence=0.88 (25.0s)
+Warning: witness 1 was not detected by kaiseki_audio.
+Warning: witness 2 was not detected by kaiseki_audio.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=166, after=008, hit=260, winning digit=7
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=318, after=322, hit=250, winning digit=6
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=108, after=046, hit=298, winning digit=3
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=308, after=144, hit=294, winning digit=2
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=224, after=276, hit=240, winning digit=9
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=022, after=308, hit=306, winning digit=0
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=234, after=194, hit=232, winning digit=9
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7132/PIC
+Updated angle summary: 420 records.
+No=7133: tokyo, 7 dials, layout confidence=0.89 (75.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=048, after=346, hit=274, winning digit=8
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=002, after=110, hit=254, winning digit=8
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=170, after=214, hit=286, winning digit=8
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=032, after=046, hit=262, winning digit=8
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=010, after=232, hit=232, winning digit=0
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=028, after=128, hit=308, winning digit=5
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=092, after=236, hit=236, winning digit=0
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7133/PIC
+Updated angle summary: 427 records.
+No=7134: tokyo, 7 dials, layout confidence=0.88 (70.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=152, after=072, hit=254, winning digit=5
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=298, after=130（２）, hit=238, winning digit=1
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=200, after=232, hit=304, winning digit=8
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=242, after=218, hit=292, winning digit=6
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=220, after=338, hit=230, winning digit=7
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=214, after=282, hit=282, winning digit=0
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=138, after=170, hit=206, winning digit=9
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7134/PIC
+Updated angle summary: 434 records.
+No=7135: tokyo, 7 dials, layout confidence=0.88 (25.0s)
+disk 6: zero position uncertain (confidence=-0.55, margin=0.21)
+disk 6: using nearby frame at 303.00s instead of 302.00s
+disk 6: zero position uncertain (confidence=-0.41, margin=0.07)
+disk 6: using nearby frame at 300.00s instead of 299.00s
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=208, after=080, hit=260, winning digit=5
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=282, after=324（２）, hit=252, winning digit=6
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=244, after=224, hit=298, winning digit=8
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=258, after=248, hit=284, winning digit=3
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=196, after=350, hit=242, winning digit=7
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=218, after=298, hit=298, winning digit=0
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=004, after=062, hit=206, winning digit=6
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7135/PIC
+Updated angle summary: 441 records.
+No=7136: tokyo, 7 dials, layout confidence=0.90 (20.0s)
+disk 1: zero position uncertain (confidence=-0.25, margin=-0.25)
+disk 2: zero position uncertain (confidence=0.06, margin=0.06)
+disk 2: zero position uncertain (confidence=0.07, margin=0.07)
+disk 2: zero position uncertain (confidence=0.05, margin=0.05)
+disk 2: zero position uncertain (confidence=0.09, margin=0.09)
+disk 2: zero position uncertain (confidence=0.03, margin=1.45)
+disk 2: zero position uncertain (confidence=-0.09, margin=0.00)
+disk 2: zero position uncertain (confidence=0.05, margin=0.05)
+disk 2: zero position uncertain (confidence=-0.07, margin=-0.07)
+disk 2: zero position uncertain (confidence=0.06, margin=0.06)
+Warning: disk 2 num3 zero position could not be verified after the draw.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=UNK, after=056, hit=272, winning digit=6
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=156, after=UNK, hit=UNK, winning digit=0
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=156, after=182, hit=326, winning digit=6
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=284, after=216, hit=292, winning digit=6
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=042, after=192, hit=228, winning digit=1
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=278, after=284, hit=284, winning digit=0
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=232, after=298, hit=226, winning digit=2
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7136/PIC
+Updated angle summary: 448 records.
+No=7137: tokyo, 7 dials, layout confidence=0.92 (55.0s)
+disk 3: zero position uncertain (confidence=0.64, margin=1.21)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=232, after=220, hit=256, winning digit=1
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=282, after=086, hit=230, winning digit=8
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=UNK, after=048, hit=300, winning digit=3
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=158, after=002, hit=290, winning digit=4
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=006, after=062, hit=206, winning digit=4
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=088, after=022, hit=274, winning digit=9
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=254, after=232, hit=232, winning digit=0
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7137/PIC
+Updated angle summary: 455 records.
+No=7138: tokyo, 7 dials, layout confidence=0.87 (5.0s)
+disk 5: zero position uncertain (confidence=0.11, margin=0.11)
+disk 5: zero position uncertain (confidence=0.21, margin=0.21)
+disk 5: zero position uncertain (confidence=0.14, margin=0.14)
+disk 5: zero position uncertain (confidence=0.16, margin=0.16)
+disk 5: zero position uncertain (confidence=0.23, margin=0.23)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=286, after=272, hit=270, winning digit=0
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=334, after=134, hit=242, winning digit=1
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=166, after=256, hit=292, winning digit=9
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=344, after=320, hit=284, winning digit=7
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=358, after=178, hit=214, winning digit=1
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=154, after=214, hit=286, winning digit=4
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=348, after=092, hit=200, winning digit=7
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7138/PIC
+Updated angle summary: 462 records.
+No=7139: tokyo, 7 dials, layout confidence=0.86 (105.0s)
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=332, after=046, hit=256, winning digit=6
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=196, after=090, hit=234, winning digit=8
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=074, after=256, hit=292, winning digit=9
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=026, after=230, hit=266, winning digit=3
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=072, after=128, hit=236, winning digit=3
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=054, after=340, hit=300, winning digit=3
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=206, after=178, hit=218, winning digit=9
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7139/PIC
+Updated angle summary: 469 records.
+No=7140: tokyo, 7 dials, layout confidence=0.92 (65.0s)
+disk 4: zero position uncertain (confidence=0.45, margin=0.95)
+disk 4: zero position uncertain (confidence=0.41, margin=0.87)
+disk 4: zero position uncertain (confidence=0.44, margin=0.96)
+disk 4: using nearby frame at 226.00s instead of 224.00s
+disk 4: zero position uncertain (confidence=0.43, margin=0.70)
+disk 4: zero position uncertain (confidence=0.40, margin=0.80)
+disk 4: zero position uncertain (confidence=0.32, margin=0.78)
+Warning: disk 4 num4 zero position could not be verified after the draw.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=080, after=356, hit=284, winning digit=8
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=276, after=356, hit=248, winning digit=9
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=018, after=020, hit=308, winning digit=2
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=292, after=294, hit=UNK, winning digit=0
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=058, after=270, hit=234, winning digit=9
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=076, after=150, hit=294, winning digit=8
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=262, after=044, hit=224, winning digit=5
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7140/PIC
+Updated angle summary: 476 records.
+No=7141: tokyo, 7 dials, layout confidence=0.90 (25.0s)
+Traceback (most recent call last):
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 899, in <module>
+    main()
+    ~~~~^^
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 888, in main
+    analyze(
+    ~~~~~~~^
+        video_path,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        source_database,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 616, in analyze
+    initial_events = find_game_events(segments, results, disk_count)
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 190, in find_game_events
+    raise ValueError(f"Could not find the {game} result announcement.")
+ValueError: Could not find the num3 result announcement.
+No=7142: tokyo, 7 dials, layout confidence=0.87 (35.0s)
+disk 3: zero position uncertain (confidence=0.49, margin=0.73)
+disk 3: using nearby frame at 93.00s instead of 92.00s
+Warning: venue for No=7141 is unknown.
+Warning: no previous measurements for venue=tokyo.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=274, after=028, hit=244, winning digit=6
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=028, after=310, hit=238, winning digit=6
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=050, after=268, hit=306, winning digit=9
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=076, after=118, hit=298, winning digit=5
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=144, after=032, hit=212, winning digit=5
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=118, after=246, hit=282, winning digit=7
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=316, after=116, hit=224, winning digit=7
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7142/PIC
+Updated angle summary: 483 records.
+No=7143: tokyo, 7 dials, layout confidence=0.88 (35.0s)
+Traceback (most recent call last):
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 899, in <module>
+    main()
+    ~~~~^^
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 888, in main
+    analyze(
+    ~~~~~~~^
+        video_path,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        source_database,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 616, in analyze
+    initial_events = find_game_events(segments, results, disk_count)
+  File "/home/kuzuhara/code/./kaiseki_angle.py", line 190, in find_game_events
+    raise ValueError(f"Could not find the {game} result announcement.")
+ValueError: Could not find the num3 result announcement.
+No=7144: tokyo, 7 dials, layout confidence=0.89 (25.0s)
+Warning: venue for No=7143 is unknown.
+Warning: no previous measurements for venue=tokyo.
+disk 1: projected winning digit OCR was inconclusive.
+num3 disk 1: initial=140, after=068, hit=250, winning digit=5
+disk 2: projected winning digit OCR was inconclusive.
+num3 disk 2: initial=254, after=022, hit=238, winning digit=2
+disk 3: projected winning digit OCR was inconclusive.
+num3 disk 3: initial=144, after=152, hit=296, winning digit=6
+disk 4: projected winning digit OCR was inconclusive.
+num4 disk 4: initial=116, after=034, hit=286, winning digit=1
+disk 5: projected winning digit OCR was inconclusive.
+num4 disk 5: initial=318, after=026, hit=206, winning digit=5
+disk 6: projected winning digit OCR was inconclusive.
+num4 disk 6: initial=166, after=176, hit=284, winning digit=1
+disk 7: projected winning digit OCR was inconclusive.
+num4 disk 7: initial=238, after=214, hit=214, winning digit=0
+Saved dial crops to /home/kuzuhara/code/kaiseki_evidence/7144/PIC
+Updated angle summary: 490 records.
