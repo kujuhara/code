@@ -1,0 +1,115 @@
+#!/home/kuzuhara/v/bin/python3
+import csv
+import os
+import re
+import tempfile
+from pathlib import Path
+
+
+ANGLE_LINE_PATTERN = re.compile(
+    r"^(NUM[34]) 円盤(\d+): 初期角度=(\d{3}|UNK)度, "
+    r"最終角度=(\d{3}|UNK)(?:（(?:[2-9２-９]|[1-9１-９][0-9０-９]+)）)?度, "
+    r"あたり角度=(\d{3}|UNK)度, "
+    r"あたり数字=(\d)$"
+)
+
+HEADER = (
+    "No", "ディスクNO", "あたり数字", "初期角度", "最終角度", "あたり数字角度",
+    "今回初期角度-前回初期角度", "最終角度-初期角度", "あたり角度-最終角度",
+)
+
+
+def read_angles(path):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0] not in ("会場: tokyo", "会場: osaka"):
+        raise ValueError(f"Invalid or missing venue in {path}")
+    records = {}
+    for line in lines[1:]:
+        match = ANGLE_LINE_PATTERN.fullmatch(line)
+        if not match:
+            raise ValueError(f"Invalid angle record in {path}: {line}")
+        game, disk, initial, final, hit, digit = match.groups()
+        key = (game, int(disk))
+        if key in records or int(disk) < 1:
+            raise ValueError(f"Invalid or duplicate disk in {path}: {line}")
+        if any(value != "UNK" and int(value) >= 360 for value in (initial, final, hit)):
+            raise ValueError(f"Angle outside 0-359 in {path}: {line}")
+        records[key] = (initial, final, hit, digit)
+    if not records:
+        raise ValueError(f"No angle records in {path}")
+    return lines[0].removeprefix("会場: "), records
+
+
+def difference(current, previous):
+    if current == "UNK" or previous == "UNK":
+        return "UNK"
+    return int(current) - int(previous)
+
+
+def make_data(evidence_root, output_path):
+    evidence_root = Path(evidence_root)
+    output_path = Path(output_path)
+    angle_paths = sorted(
+        (path for path in evidence_root.glob("*/angle.txt") if path.parent.name.isdigit()),
+        key=lambda path: int(path.parent.name),
+    )
+    if not angle_paths:
+        raise FileNotFoundError(f"No angle.txt files found in {evidence_root}")
+
+    rows = []
+    previous_number = None
+    previous_venue = None
+    previous_records = {}
+    last_tokyo = {}
+    for path in angle_paths:
+        number = int(path.parent.name)
+        if previous_number is not None and number == previous_number:
+            raise ValueError(f"Duplicate draw number: {number}")
+        venue, records = read_angles(path)
+        if previous_number is None or number != previous_number + 1:
+            previous_venue, previous_records, last_tokyo = None, {}, {}
+        if venue == previous_venue:
+            reference = previous_records
+        elif venue == "tokyo" and previous_venue == "osaka":
+            reference = last_tokyo
+        else:
+            reference = {}
+
+        for (game, disk), (initial, final, hit, digit) in records.items():
+            previous_initial = reference.get((game, disk), ("UNK",))[0]
+            rows.append((
+                number, f"{game}-{disk}", digit, initial, final, hit,
+                difference(initial, previous_initial),
+                difference(final, initial),
+                difference(hit, final),
+            ))
+        if venue == "tokyo":
+            last_tokyo = records
+        previous_number, previous_venue, previous_records = number, venue, records
+
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="", dir=output_path.parent,
+            prefix=f".{output_path.name}.", delete=False,
+        ) as output:
+            temporary_path = Path(output.name)
+            writer = csv.writer(output, lineterminator="\n")
+            writer.writerow(HEADER)
+            writer.writerows(rows)
+        os.replace(temporary_path, output_path)
+    finally:
+        if temporary_path is not None and temporary_path.exists():
+            temporary_path.unlink()
+    return len(rows)
+
+
+def main():
+    base_dir = Path(__file__).resolve().parent
+    output_path = base_dir / "kaiseki_集計.csv"
+    count = make_data(base_dir / "kaiseki_evidence", output_path)
+    print(f"Saved {count} records to {output_path}")
+
+
+if __name__ == "__main__":
+    main()

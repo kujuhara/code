@@ -10,6 +10,7 @@ from pathlib import Path
 import cv2
 
 import kaiseki
+from kaiseki_data_make import ANGLE_LINE_PATTERN, make_data
 
 
 EVIDENCE_DIRECTORY = "kaiseki_evidence"
@@ -506,14 +507,6 @@ def save_crop(path, frame, center, radius, initial_angle, final_angle, hit_angle
         raise RuntimeError(f"Could not write dial image: {path}")
 
 
-ANGLE_LINE_PATTERN = re.compile(
-    r"^(NUM[34]) 円盤(\d+): 初期角度=(\d{3}|UNK)度, "
-    r"最終角度=(\d{3}|UNK)(?:（(?:[2-9２-９]|[1-9１-９][0-9０-９]+)）)?度, "
-    r"あたり角度=(\d{3}|UNK)度, "
-    r"あたり数字=(\d)$"
-)
-
-
 def previous_angles(video_path, number, venue, database_path):
     database_path = Path(database_path)
     connection = sqlite3.connect(database_path) if database_path.exists() else None
@@ -898,6 +891,8 @@ def main():
             audio_database,
             source_database,
         )
+        count = make_data(evidence_root, base_dir / "kaiseki_集計.csv")
+        print(f"Updated angle summary: {count} records.")
 
 
 if __name__ == "__main__":
