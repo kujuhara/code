@@ -180,6 +180,45 @@ class AngleEventTests(unittest.TestCase):
         self.assertEqual("".join(event.spoken_digit for event in events[3:]), "1303")
         self.assertTrue(all(223.74 <= event.asr_time_seconds <= 228.20 for event in events[3:]))
 
+    def test_zero_misheard_as_rei_kanji_is_read_in_digit_runs(self):
+        segments = self.segments[:1] + [
+            {"start": 93, "end": 116, "text": "例6、1、ナンバーズ3の中線数字は、例6、1に決まりました。"},
+        ] + self.segments[3:4] + [
+            {"start": 217, "end": 238, "text": "5、8、例、5、"},
+            {"start": 249, "end": 253, "text": "ナンバーズ4の中線数字は、5、8、例、5に決まりました。"},
+        ]
+        events = find_game_events(segments, {"num3": "061", "num4": "5805"}, 7)
+        self.assertEqual("".join(event.spoken_digit for event in events), "0615805")
+        self.assertTrue(all(217 <= event.asr_time_seconds <= 238 for event in events[3:]))
+
+    def test_merged_repeated_digit_is_restored_from_expected_result(self):
+        segments = self.segments[:4] + [
+            {"start": 227, "end": 232, "text": "ナンバーズ4の抽選数字は、2、8、7に決まりました。"},
+        ]
+        events = find_game_events(segments, {"num3": "934", "num4": "2887"}, 7)
+        self.assertEqual("".join(event.spoken_digit for event in events[3:]), "2887")
+        self.assertEqual(events[4].asr_time_seconds, events[5].asr_time_seconds)
+        # A later complete recap must not replace the announcement at the draw.
+        recap = {"start": 245, "end": 249, "text": "ナンバーズ4の抽選数字は、2、8、8、7。"}
+        events = find_game_events(
+            segments + [recap], {"num3": "934", "num4": "2887"}, 7
+        )
+        self.assertTrue(all(227 <= event.asr_time_seconds <= 232 for event in events[3:]))
+        # A missing digit that was not a repeat is still an error.
+        with self.assertRaisesRegex(ValueError, "Could not find the num4"):
+            find_game_events(segments, {"num3": "934", "num4": "2187"}, 7)
+
+    def test_katakana_digit_readings_are_converted(self):
+        segments = self.segments[:1] + [
+            {"start": 95, "end": 100, "text": "ナンバーズ3位の抽選数字は、3、ナナ・レイに決まりました。"},
+        ] + self.segments[3:4] + [
+            {"start": 215, "end": 217, "text": "ナンバーズ4の抽選数字は、"},
+            {"start": 218, "end": 221, "text": "キュウ・ハチ・レイ・ナナに決まりました。"},
+        ]
+        events = find_game_events(segments, {"num3": "370", "num4": "9807"}, 7)
+        self.assertEqual("".join(event.spoken_digit for event in events), "3709807")
+        self.assertTrue(all(218 <= event.asr_time_seconds <= 221 for event in events[3:]))
+
     def test_longer_number_is_not_a_short_game_announcement(self):
         segments = self.segments[:-1] + [
             {"start": 32, "end": 38, "text": "14の抽選数字は、6、4、2、5に決まりました。"}
@@ -577,11 +616,22 @@ class AngleEventTests(unittest.TestCase):
                 patch("kaiseki_angle.track_zero", return_value=22) as old_tracking,
             ):
                 analyze(root / "7071.mp4", 7071, root / "data.db", root / "num.db")
-            angles = (root / "angle.txt").read_text(encoding="utf-8")
+                angles = (root / "angle.txt").read_text(encoding="utf-8")
+                disk7_calls.clear()
+                with patch(
+                    "kaiseki_angle.kaiseki.detect_osaka_zero_from_digit_order",
+                    return_value=(68, 2.5, 7.0),
+                ):
+                    analyze(
+                        root / "7071.mp4", 7071, root / "data.db", root / "num.db"
+                    )
+                inferred = (root / "angle.txt").read_text(encoding="utf-8")
             self.assertIn(
                 "NUM4 円盤7: 初期角度=338度, 最終角度=UNK度, "
                 "あたり角度=UNK度", angles,
             )
+            self.assertIn("NUM4 円盤7: 初期角度=338度, 最終角度=292度", inferred)
+            self.assertNotIn("あたり角度=UNK", inferred)
             old_tracking.assert_not_called()
 
 

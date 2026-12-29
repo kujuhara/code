@@ -5,6 +5,7 @@ import math
 import re
 import sqlite3
 import unicodedata
+from itertools import groupby
 from pathlib import Path
 
 import cv2
@@ -28,6 +29,24 @@ RESULT_PATTERN = (
     r"当選数字)は[、,]?((?:レイ|れい|[0-9零〇一二三四五六七八九])"
     r"(?:[、,.]?(?:レイ|れい|[0-9零〇一二三四五六七八九]))*)"
     r"(?:に決まりました|当選金額|[。．.]|$)"
+)
+KANA_DIGITS = {
+    "ゼロ": "0", "レイ": "0", "イチ": "1", "ニ": "2", "サン": "3", "ヨン": "4",
+    "ゴー": "5", "ゴ": "5", "ロク": "6", "ナナ": "7", "シチ": "7", "ハチ": "8",
+    "キュウ": "9", "キュー": "9",
+}
+KANA_DIGIT_PATTERN = re.compile("|".join(KANA_DIGITS))
+SPOKEN_ITEM = (
+    r"(?:" + KANA_DIGIT_PATTERN.pattern + r"|[0-9零〇例一二三四五六七八九])"
+)
+# Readings such as "レイ・サン・キュウ"; lone names and parts of words are ignored.
+KANA_DIGIT_RUN_PATTERN = re.compile(
+    r"(?<![ァ-ヺー])" + SPOKEN_ITEM
+    + r"(?:[・、,.]" + SPOKEN_ITEM + r")+(?![ァ-ヺー])"
+)
+# Speech recognition writes "レイ" (zero) as "例"; only fix it within digit runs.
+MISHEARD_ZERO_RUN_PATTERN = re.compile(
+    r"(?:[0-9零〇一二三四五六七八九例][、,.]?){2,}"
 )
 REDRAW_PATTERN = re.compile(r"やり直(?:し|す|して|され)|再抽選")
 REDRAW_DISK_PATTERN = re.compile(
@@ -62,13 +81,22 @@ def load_audio_segments(database_path, number):
     return segments, row[1:]
 
 
+def convert_kana_digits(text):
+    return KANA_DIGIT_RUN_PATTERN.sub(
+        lambda run: KANA_DIGIT_PATTERN.sub(
+            lambda name: KANA_DIGITS[name.group()], run.group()
+        ).replace("・", "、"),
+        text,
+    )
+
+
 def group_segments(segments):
     groups = []
     text = ""
     ranges = []
     start = end = None
     for segment in segments:
-        normalized = kaiseki.normalize_text(segment["text"])
+        normalized = convert_kana_digits(kaiseki.normalize_text(segment["text"]))
         if end is not None and segment["start"] - end > 2.0:
             groups.append((text, ranges, start, end))
             text, ranges, start = "", [], None
@@ -80,7 +108,16 @@ def group_segments(segments):
         end = segment["end"]
     if text:
         groups.append((text, ranges, start, end))
-    return groups
+    # One-for-one replacement keeps the character offsets in ranges valid.
+    return [
+        (
+            MISHEARD_ZERO_RUN_PATTERN.sub(
+                lambda match: match.group().replace("例", "零"), text
+            ),
+            ranges, start, end,
+        )
+        for text, ranges, start, end in groups
+    ]
 
 
 def digit_tokens(text):
@@ -90,6 +127,22 @@ def digit_tokens(text):
         for match in DIGIT_TOKEN_PATTERN.finditer(normalized)
         if kaiseki.normalize_digit(match.group()) is not None
     ]
+
+
+def restore_repeated_digits(tokens, expected):
+    # Speech recognition can merge a repeated digit ("8、8" is heard as "8").
+    restored = []
+    index = 0
+    for digit, run in groupby(expected):
+        heard = []
+        while index < len(tokens) and tokens[index][1] == digit:
+            heard.append(tokens[index])
+            index += 1
+        length = len(list(run))
+        if not 0 < len(heard) <= length:
+            return None
+        restored += heard + [heard[-1]] * (length - len(heard))
+    return restored if index == len(tokens) else None
 
 
 def segment_time(ranges, offset):
@@ -175,14 +228,22 @@ def find_game_events(segments, results, disk_count, redraws=None):
                     continue
                 tokens = digit_tokens(match.group(1))
                 announced = "".join(digit for _offset, digit in tokens)
+                # Take the earliest announcement: later recaps follow the draw footage.
                 if len(tokens) != len(disk_indices):
-                    continue
-                result_group, result_match = group, match
-                if announced != expected:
+                    tokens = restore_repeated_digits(tokens, expected)
+                    if tokens is None:
+                        continue
+                    print(
+                        f"Warning: transcript says {announced} for {game}; "
+                        f"assuming merged repeated digits of {expected} from num.db."
+                    )
+                elif announced != expected:
                     print(
                         f"Warning: transcript says {announced} for {game}; "
                         f"num.db says {expected}. Using num.db."
                     )
+                result_group, result_match = group, match
+                result_tokens = tokens
                 break
             if result_group is not None:
                 break
@@ -212,7 +273,7 @@ def find_game_events(segments, results, disk_count, redraws=None):
             ]
         else:
             source_group = result_group
-            tokens = digit_tokens(result_match.group(1))
+            tokens = result_tokens
             capture_offset = result_match.start(1)
             token_times = [
                 segment_time(source_group[1], capture_offset + offset)
@@ -733,6 +794,26 @@ def analyze(video_path, number, audio_database, source_database):
                         final_frames[key], hit_frames[key], center, radius,
                         final_zero.get(key),
                     )
+            if not osaka:
+                # The arrow can make "0" unreadable; infer it from the other digits.
+                for label, zeroes, frame in (
+                    ("initial", initial_zero, frames[f"initial_{game}"]),
+                    ("final", final_zero, final_frames[key]),
+                    ("hit", hit_zero, hit_frames[key]),
+                ):
+                    if zeroes.get(key) is not None:
+                        continue
+                    zeroes[key], _score, _margin = (
+                        kaiseki.detect_osaka_zero_from_digit_order(
+                            frame, center, radius, disk_index,
+                            recognize_zero.ocr_engine,
+                        )
+                    )
+                    if zeroes[key] is not None:
+                        print(
+                            f"disk {disk_index}: {label} zero position inferred "
+                            "from the other digits."
+                        )
             if final_zero.get(key) is None or hit_zero.get(key) is None:
                 print(
                     f"Warning: disk {disk_index} {game} zero position could not "
