@@ -19,6 +19,7 @@ HEADER = (
     "今回初期角度-前回最終角度", "最終角度-初期角度", "あたり角度-最終角度",
     "あたり角度-初期角度", "立会者名1", "立会者名2",
 )
+FIRST_DRAW = 7080
 
 
 def read_angles(path):
@@ -74,13 +75,15 @@ def make_data(evidence_root, output_path, database_path=None):
         raise FileNotFoundError(f"No angle.txt files found in {evidence_root}")
     witnesses = read_witnesses(database_path)
 
-    rows = []
+    rows = {"tokyo": [], "osaka": []}
     previous_number = None
     previous_venue = None
     previous_records = {}
     last_tokyo = {}
     for path in angle_paths:
         number = int(path.parent.name)
+        if number < FIRST_DRAW:
+            continue
         if previous_number is not None and number == previous_number:
             raise ValueError(f"Duplicate draw number: {number}")
         venue, records = read_angles(path)
@@ -95,33 +98,36 @@ def make_data(evidence_root, output_path, database_path=None):
 
         for (game, disk), (initial, final, hit, digit) in records.items():
             previous_final = reference.get((game, disk), ("UNK", "UNK"))[1]
-            rows.append((
+            row = (
                 number, f"{game}-{disk}", digit, initial, final, hit,
                 difference(initial, previous_final),
                 difference(final, initial),
                 difference(hit, final),
                 difference(hit, initial),
                 *witnesses.get(number, ("UNK", "UNK")),
-            ))
+            )
+            rows[venue].append(((game, disk, number), row))
         if venue == "tokyo":
             last_tokyo = records
         previous_number, previous_venue, previous_records = number, venue, records
 
-    temporary_path = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", newline="", dir=output_path.parent,
-            prefix=f".{output_path.name}.", delete=False,
-        ) as output:
-            temporary_path = Path(output.name)
-            writer = csv.writer(output, lineterminator="\n")
-            writer.writerow(HEADER)
-            writer.writerows(rows)
-        os.replace(temporary_path, output_path)
-    finally:
-        if temporary_path is not None and temporary_path.exists():
-            temporary_path.unlink()
-    return len(rows)
+    for venue, suffix in (("tokyo", "t"), ("osaka", "o")):
+        venue_path = output_path.with_name(f"{output_path.stem}{suffix}{output_path.suffix}")
+        temporary_path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", newline="", dir=venue_path.parent,
+                prefix=f".{venue_path.name}.", delete=False,
+            ) as output:
+                temporary_path = Path(output.name)
+                writer = csv.writer(output, lineterminator="\n")
+                writer.writerow(HEADER)
+                writer.writerows(row for _, row in sorted(rows[venue]))
+            os.replace(temporary_path, venue_path)
+        finally:
+            if temporary_path is not None and temporary_path.exists():
+                temporary_path.unlink()
+    return sum(len(venue_rows) for venue_rows in rows.values())
 
 
 def main():
@@ -130,7 +136,7 @@ def main():
     count = make_data(
         base_dir / "kaiseki_evidence", output_path, base_dir / "kaiseki.db"
     )
-    print(f"Saved {count} records to {output_path}")
+    print(f"Saved {count} records to {output_path.stem}t.csv and {output_path.stem}o.csv")
 
 
 if __name__ == "__main__":

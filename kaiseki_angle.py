@@ -1014,7 +1014,7 @@ def main():
         count = make_data(
             evidence_root, base_dir / "kaiseki_集計.csv", audio_database
         )
-        print(f"Updated angle summary: {count} records.")
+        print(f"Updated Tokyo and Osaka angle summaries: {count} records.")
 
 
 if __name__ == "__main__":
