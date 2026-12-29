@@ -1,4 +1,5 @@
 import csv
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -50,25 +51,44 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(make_data(self.evidence, self.output), 6)
         rows = self.rows()
         self.assertEqual(rows[0], list(HEADER))
-        self.assertEqual(rows[1], ["1", "NUM3-2", "0", "350", "010", "030", "UNK", "-340", "20"])
-        self.assertEqual(rows[2][-3:], ["UNK", "-10", "UNK"])
-        self.assertEqual(rows[4][-3:], ["UNK", "UNK", "10"])
+        self.assertEqual(rows[1], [
+            "1", "NUM3-2", "0", "350", "010", "030",
+            "UNK", "20", "20", "40", "UNK", "UNK",
+        ])
+        self.assertEqual(rows[2][6:10], ["UNK", "350", "UNK", "UNK"])
+        self.assertEqual(rows[4][6:10], ["UNK", "UNK", "10", "UNK"])
         self.assertEqual(rows[5][1], "NUM4-2")
-        self.assertEqual(rows[5][-3:], ["-10", "10", "10"])
-        self.assertEqual(rows[6][-3:], ["-345", "10", "10"])
+        self.assertEqual(rows[5][6:10], ["330", "10", "10", "20"])
+        self.assertEqual(rows[6][6:10], ["355", "10", "10", "20"])
 
     def test_gap_and_regeneration_after_added_or_changed_file(self):
         line = "NUM3 円盤1: 初期角度={0}度, 最終角度=020度, あたり角度=030度, あたり数字=1"
         self.write_angle(1, "tokyo", line.format("010"))
         self.write_angle(3, "tokyo", line.format("030"))
         make_data(self.evidence, self.output)
-        self.assertEqual(self.rows()[2][-3], "UNK")
+        self.assertEqual(self.rows()[2][6], "UNK")
         self.write_angle(2, "tokyo", line.format("015"))
         make_data(self.evidence, self.output)
-        self.assertEqual([row[-3] for row in self.rows()[1:]], ["UNK", "5", "15"])
+        self.assertEqual([row[6] for row in self.rows()[1:]], ["UNK", "355", "10"])
         self.write_angle(2, "tokyo", line.format("025"))
         make_data(self.evidence, self.output)
-        self.assertEqual([row[-3] for row in self.rows()[1:]], ["UNK", "15", "5"])
+        self.assertEqual([row[6] for row in self.rows()[1:]], ["UNK", "5", "10"])
+
+    def test_witness_names_are_joined_by_draw_number(self):
+        line = "NUM3 円盤1: 初期角度=010度, 最終角度=020度, あたり角度=030度, あたり数字=1"
+        self.write_angle(1, "tokyo", line)
+        self.write_angle(2, "tokyo", line)
+        database = self.root / "kaiseki.db"
+        with sqlite3.connect(database) as connection:
+            connection.execute(
+                "CREATE TABLE audio_analysis (No, witness1_name, witness2_name)"
+            )
+            connection.execute("INSERT INTO audio_analysis VALUES (1, '名前一', NULL)")
+        make_data(self.evidence, self.output, database)
+        self.assertEqual(
+            [row[-2:] for row in self.rows()[1:]],
+            [["名前一", "UNK"], ["UNK", "UNK"]],
+        )
 
     def test_invalid_input_does_not_replace_existing_summary(self):
         self.write_angle(1, "tokyo", "invalid")

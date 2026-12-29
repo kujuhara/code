@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 
 import kaiseki
+from kaiseki_data_make import difference
 from kaiseki_angle import (
     analyze,
     append_summary,
@@ -16,10 +17,10 @@ from kaiseki_angle import (
     find_game_events,
     find_redraws,
     formatted_angle,
-    formatted_angle_difference,
     previous_angles,
     remove_old_crops,
     save_crop,
+    stopped_dial_time,
     winning_digit_angle,
 )
 
@@ -219,6 +220,12 @@ class AngleEventTests(unittest.TestCase):
         self.assertEqual("".join(event.spoken_digit for event in events), "3709807")
         self.assertTrue(all(218 <= event.asr_time_seconds <= 221 for event in events[3:]))
 
+    def test_initial_frame_follows_preparation_with_misheard_game_name(self):
+        segments = [
+            {"start": 31, "end": 34, "text": "ナンバン3の抽選の準備をいたします。"},
+        ]
+        self.assertEqual(kaiseki.find_initial_candidate(segments, 81, "num3"), 34)
+
     def test_longer_number_is_not_a_short_game_announcement(self):
         segments = self.segments[:-1] + [
             {"start": 32, "end": 38, "text": "14の抽選数字は、6、4、2、5に決まりました。"}
@@ -352,12 +359,33 @@ class AngleEventTests(unittest.TestCase):
         with patch(
             "kaiseki_angle.kaiseki.select_best_frame_time",
             side_effect=lambda _video, candidate, *_args, **_kwargs: (candidate, 1),
+        ), patch(
+            "kaiseki_angle.stopped_dial_time",
+            side_effect=lambda _video, time, *_args: time,
         ):
             times = choose_frame_times(
                 "video.mp4", segments, events, 7, 100, 1, [], [],
                 initial_events=initial_events,
             )
         self.assertEqual(times["initial_num3"], 2)
+
+    def test_hit_time_skips_spinning_dial_and_close_ups(self):
+        # Frames are identified by their time: stopped from 13, close-ups 13-19.
+        def motion(frame, neighbor, *_args):
+            stopped = min(frame, neighbor) >= 13
+            return {"rotation_degrees": 0.0 if stopped else 90.0, "confidence": 0.99}
+
+        with patch(
+            "kaiseki_angle.kaiseki.frame_at", side_effect=lambda _video, time: time
+        ), patch(
+            "kaiseki_angle.kaiseki.visible_dial_layout_count",
+            side_effect=lambda frame, *_args: 0 if 13 <= frame <= 19 else 1,
+        ), patch(
+            "kaiseki_angle.kaiseki.estimate_dial_rotation", side_effect=motion
+        ):
+            args = (100, 1, [(0, 0)], [1], 1)
+            self.assertEqual(stopped_dial_time("video.mp4", 10.0, *args), 20.0)
+            self.assertEqual(stopped_dial_time("video.mp4", 22.0, *args), 22.0)
 
     def test_angle_summary_is_replaced_on_rerun(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -373,12 +401,9 @@ class AngleEventTests(unittest.TestCase):
         self.assertEqual(formatted_angle(7.5), "008")
         self.assertEqual(formatted_angle(None), "UNK")
 
-    def test_difference_is_clockwise_and_unknown_when_either_angle_is_unknown(self):
-        self.assertEqual(formatted_angle_difference("350", "010"), "020")
-        self.assertEqual(formatted_angle_difference("010", "350"), "340")
-        self.assertEqual(formatted_angle_difference("010", "010"), "000")
-        self.assertEqual(formatted_angle_difference("UNK", "010"), "UNK")
-        self.assertEqual(formatted_angle_difference("010", "UNK"), "UNK")
+    def test_difference_is_unknown_when_either_angle_is_unknown(self):
+        self.assertEqual(difference("UNK", "010"), "UNK")
+        self.assertEqual(difference("010", "UNK"), "UNK")
 
     def test_winning_angle_uses_disk_order_and_hit_zero(self):
         self.assertEqual(winning_digit_angle(2, "8", 218), 286)
@@ -560,14 +585,13 @@ class AngleEventTests(unittest.TestCase):
             ))
             self.assertIn(
                 "NUM3 円盤1: 前回の最終角度=010度, 今回の初期角度=000度, "
-                "差分角度=350度, 今回の最終角度=000（２）度, 前回のあたり角度=020度, "
-                "今回のあたり角度=036度, あたり数字=1",
+                "今回の最終角度=000（２）度, 前回のあたり角度=020度, "
+                "今回のあたり角度=036度, 今回初期角度-前回最終角度=350度, "
+                "最終角度-初期角度=0度, あたり角度-最終角度=36度, "
+                "あたり角度-初期角度=36度, あたり数字=1",
                 report,
             )
-            self.assertIn(
-                "前回の最終角度=UNK度, 今回の初期角度=000度, 差分角度=UNK度",
-                report,
-            )
+            self.assertIn("今回初期角度-前回最終角度=UNK度", report)
             self.assertTrue((current / "PIC" / "1E_000(036):[1].jpg").is_file())
             self.assertIn(
                 "NUM3 円盤1: 初期角度=000度, あたり後角度=000（２）度",

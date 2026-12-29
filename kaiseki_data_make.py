@@ -2,6 +2,7 @@
 import csv
 import os
 import re
+import sqlite3
 import tempfile
 from pathlib import Path
 
@@ -15,7 +16,8 @@ ANGLE_LINE_PATTERN = re.compile(
 
 HEADER = (
     "No", "ディスクNO", "あたり数字", "初期角度", "最終角度", "あたり数字角度",
-    "今回初期角度-前回初期角度", "最終角度-初期角度", "あたり角度-最終角度",
+    "今回初期角度-前回最終角度", "最終角度-初期角度", "あたり角度-最終角度",
+    "あたり角度-初期角度", "立会者名1", "立会者名2",
 )
 
 
@@ -43,10 +45,25 @@ def read_angles(path):
 def difference(current, previous):
     if current == "UNK" or previous == "UNK":
         return "UNK"
-    return int(current) - int(previous)
+    return (int(current) - int(previous)) % 360
 
 
-def make_data(evidence_root, output_path):
+def read_witnesses(database_path):
+    if database_path is None or not Path(database_path).exists():
+        return {}
+    connection = sqlite3.connect(database_path)
+    try:
+        return {
+            number: (first or "UNK", second or "UNK")
+            for number, first, second in connection.execute(
+                "SELECT No, witness1_name, witness2_name FROM audio_analysis"
+            )
+        }
+    finally:
+        connection.close()
+
+
+def make_data(evidence_root, output_path, database_path=None):
     evidence_root = Path(evidence_root)
     output_path = Path(output_path)
     angle_paths = sorted(
@@ -55,6 +72,7 @@ def make_data(evidence_root, output_path):
     )
     if not angle_paths:
         raise FileNotFoundError(f"No angle.txt files found in {evidence_root}")
+    witnesses = read_witnesses(database_path)
 
     rows = []
     previous_number = None
@@ -76,12 +94,14 @@ def make_data(evidence_root, output_path):
             reference = {}
 
         for (game, disk), (initial, final, hit, digit) in records.items():
-            previous_initial = reference.get((game, disk), ("UNK",))[0]
+            previous_final = reference.get((game, disk), ("UNK", "UNK"))[1]
             rows.append((
                 number, f"{game}-{disk}", digit, initial, final, hit,
-                difference(initial, previous_initial),
+                difference(initial, previous_final),
                 difference(final, initial),
                 difference(hit, final),
+                difference(hit, initial),
+                *witnesses.get(number, ("UNK", "UNK")),
             ))
         if venue == "tokyo":
             last_tokyo = records
@@ -107,7 +127,9 @@ def make_data(evidence_root, output_path):
 def main():
     base_dir = Path(__file__).resolve().parent
     output_path = base_dir / "kaiseki_集計.csv"
-    count = make_data(base_dir / "kaiseki_evidence", output_path)
+    count = make_data(
+        base_dir / "kaiseki_evidence", output_path, base_dir / "kaiseki.db"
+    )
     print(f"Saved {count} records to {output_path}")
 
 

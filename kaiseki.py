@@ -28,7 +28,7 @@ except ImportError:
 MODEL_NAME = "small"
 DISK_COUNT = 7
 OSAKA_DISK_COUNT = 4
-GAME_NAME_PATTERN = r"ナン[バパ]ー(?:ズ)?{number}(?![0-9])"
+GAME_NAME_PATTERN = r"ナン(?:[バパ]ー(?:ズ)?|バン){number}(?![0-9])"
 NUMBER_ORDERS_CLOCKWISE = (
     "0123456789",
     "0741852963",

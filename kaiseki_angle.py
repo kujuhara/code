@@ -11,7 +11,7 @@ from pathlib import Path
 import cv2
 
 import kaiseki
-from kaiseki_data_make import ANGLE_LINE_PATTERN, make_data
+from kaiseki_data_make import ANGLE_LINE_PATTERN, difference, make_data
 
 
 EVIDENCE_DIRECTORY = "kaiseki_evidence"
@@ -21,6 +21,7 @@ ARROW_DETECTION_MIN_CONFIDENCE = 0.38
 NEARBY_FRAME_SEARCH_SECONDS = 3.0
 STATIONARY_ROTATION_TOLERANCE = 6.0
 STATIONARY_MATCH_MIN_CONFIDENCE = 0.85
+STOPPED_DIAL_SEARCH_SECONDS = 60
 DIGIT_TOKEN_PATTERN = re.compile(r"レイ|れい|[0-9零〇一二三四五六七八九]")
 RESULT_PATTERN = (
     r"(?:"
@@ -296,6 +297,40 @@ def find_game_events(segments, results, disk_count, redraws=None):
     return events
 
 
+def stopped_dial_time(
+    video_path, time, duration, fps, centers, radii, disk_index,
+):
+    """Return the first time from `time` on where the dial is visibly stopped."""
+    center, radius = centers[disk_index - 1], radii[disk_index - 1]
+    required_count = len(centers) - (len(centers) == kaiseki.OSAKA_DISK_COUNT)
+    last_time = duration - 1 / fps
+    for offset in range(STOPPED_DIAL_SEARCH_SECONDS + 1):
+        current = time + offset
+        if current > last_time:
+            break
+        frame = kaiseki.frame_at(video_path, current)
+        # The draw cuts to close-ups, where the fixed dial positions are meaningless.
+        if offset and kaiseki.visible_dial_layout_count(
+            frame, centers, radii
+        ) < required_count:
+            continue
+        for neighbor in (current - 1.0, current + 1.0):
+            if not 0.0 <= neighbor <= last_time:
+                continue
+            motion = kaiseki.estimate_dial_rotation(
+                frame, kaiseki.frame_at(video_path, neighbor), center, radius
+            )
+            if (
+                motion is not None
+                and motion["confidence"] >= STATIONARY_MATCH_MIN_CONFIDENCE
+                and abs((motion["rotation_degrees"] + 180) % 360 - 180)
+                <= STATIONARY_ROTATION_TOLERANCE
+            ):
+                return current
+    print(f"Warning: disk {disk_index}: could not confirm that the dial had stopped.")
+    return time
+
+
 def choose_frame_times(
     video_path, segments, events, disk_count, duration, fps, centers, radii,
     initial_events=None,
@@ -344,6 +379,10 @@ def choose_frame_times(
                 prefer_full_layout=True,
                 minimum_time=max(0.0, event.asr_time_seconds - 2.0),
             )
+            event.hit_time_seconds = stopped_dial_time(
+                video_path, event.hit_time_seconds, duration, fps,
+                centers, radii, event.disk_index,
+            )
     return times
 
 
@@ -364,12 +403,6 @@ def formatted_angle(angle):
     if angle is None:
         return "UNK"
     return f"{round(angle) % 360:03d}"
-
-
-def formatted_angle_difference(previous, current):
-    if previous == "UNK" or current == "UNK":
-        return "UNK"
-    return formatted_angle((int(current) - int(previous)) % 360)
 
 
 def winning_digit_angle(disk_index, digit, zero_angle):
@@ -907,13 +940,19 @@ def analyze(video_path, number, audio_database, source_database):
             )
             previous_final, previous_hit = previous.get(key, ("UNK", "UNK"))
             current_initial = formatted_angle(initial_angle)
-            difference = formatted_angle_difference(previous_final, current_initial)
+            current_final = formatted_angle(after_angle)
+            current_hit = formatted_angle(hit_angle)
             report_lines.append(
                 f"{game.upper()} 円盤{disk_index}: 前回の最終角度={previous_final}度, "
-                f"今回の初期角度={current_initial}度, 差分角度={difference}度, "
+                f"今回の初期角度={current_initial}度, "
                 f"今回の最終角度={final_angle_text}度, "
                 f"前回のあたり角度={previous_hit}度, "
-                f"今回のあたり角度={formatted_angle(hit_angle)}度, あたり数字={digit}"
+                f"今回のあたり角度={current_hit}度, "
+                f"今回初期角度-前回最終角度={difference(current_initial, previous_final)}度, "
+                f"最終角度-初期角度={difference(current_final, current_initial)}度, "
+                f"あたり角度-最終角度={difference(current_hit, current_final)}度, "
+                f"あたり角度-初期角度={difference(current_hit, current_initial)}度, "
+                f"あたり数字={digit}"
             )
             print(
                 f"{game} disk {disk_index}: initial={formatted_angle(initial_angle)}, "
@@ -972,7 +1011,9 @@ def main():
             audio_database,
             source_database,
         )
-        count = make_data(evidence_root, base_dir / "kaiseki_集計.csv")
+        count = make_data(
+            evidence_root, base_dir / "kaiseki_集計.csv", audio_database
+        )
         print(f"Updated angle summary: {count} records.")
 
 
