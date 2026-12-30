@@ -180,7 +180,7 @@ def find_videos(evidence_root, number=None):
             raise FileNotFoundError(f"Video file not found: {video_path}")
         return [video_path]
 
-    # 番号指定がなければ、数字だけのフォルダを番号順に調べる。
+    # 番号指定がなければ、動画が存在する番号のうち最大のものを対象にする。
     video_paths = sorted(
         (
             folder / f"{folder.name}.mp4"
@@ -193,7 +193,7 @@ def find_videos(evidence_root, number=None):
     video_paths = [path for path in video_paths if path.is_file()]
     if not video_paths:
         raise FileNotFoundError(f"No <No>/<No>.mp4 videos found in {evidence_root}")
-    return video_paths
+    return [video_paths[-1]]
 
 
 def initialize_database(database_path):
@@ -287,7 +287,7 @@ def save_transcript(video_path, transcript_segments):
 
 
 def main():
-    # 引数Noを省略すると全動画、指定するとその番号の動画だけを解析する。
+    # 引数Noを省略すると最新動画、指定するとその番号の動画だけを解析する。
     parser = argparse.ArgumentParser(
         description="Transcribe draw videos and save witness details"
     )

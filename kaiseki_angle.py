@@ -988,7 +988,7 @@ def find_videos(evidence_root, number=None):
     paths = [path for path in paths if path.is_file()]
     if not paths:
         raise FileNotFoundError(f"No numbered videos found in {evidence_root}")
-    return paths
+    return [paths[-1]]
 
 
 def main():

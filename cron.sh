@@ -7,4 +7,5 @@ export PATH=/home/kuzuhara/v/bin:/usr/local/bin:/usr/bin:/bin
 /home/kuzuhara/v/bin/python3 /home/kuzuhara/code/daily_rec.py >> /home/kuzuhara/code/daily_rec.log 2>&1 &&
 sleep 1 &&
 /home/kuzuhara/v/bin/python3 /home/kuzuhara/code/daily_audio.py >> /home/kuzuhara/code/audio.log 2>&1 &&
+sleep 1 &&
 /home/kuzuhara/v/bin/python3 /home/kuzuhara/code/kaiseki_angle.py >> /home/kuzuhara/code/angle.log 2>&1

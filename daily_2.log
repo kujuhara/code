@@ -62,3 +62,5 @@ num3: inserted=1, updated=19, processed=20
 num4: inserted=1, updated=19, processed=20
 num3: inserted=1, updated=20, processed=21
 num4: inserted=1, updated=20, processed=21
+num3: inserted=1, updated=21, processed=22
+num4: inserted=1, updated=21, processed=22
