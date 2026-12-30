@@ -5,7 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import cv2
 import kaiseki_angle
+import numpy as np
 from kaiseki_data_make import HEADER, make_data
 
 
@@ -115,6 +117,66 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(rows[1][6], "UNK")
         self.assertEqual(rows[3][6], "UNK")
         self.assertEqual(self.rows("o"), [list(HEADER)])
+
+    def test_final_disk_images_are_sheets_of_five_columns_and_four_rows(self):
+        for offset in range(21):
+            number = 7080 + offset
+            self.write_angle(
+                number,
+                "tokyo",
+                "NUM3 円盤1: 初期角度=010度, 最終角度=020度, "
+                "あたり角度=030度, あたり数字=1",
+            )
+            picture_directory = self.evidence / str(number) / "PIC"
+            picture_directory.mkdir()
+            image = np.full((8, 8, 3), (offset + 1) * 10, dtype=np.uint8)
+            self.assertTrue(
+                cv2.imwrite(
+                    str(picture_directory / "1E_000(030):[1].jpg"), image
+                )
+            )
+
+        disk_directory = self.root / "DISK"
+        disk_directory.mkdir()
+        (disk_directory / "Disk_1.jpg").touch()
+        (disk_directory / "Disk_1_9.jpg").touch()
+        make_data(self.evidence, self.output)
+
+        first_sheet = cv2.imread(str(disk_directory / "Disk_1_0.jpg"))
+        second_sheet = cv2.imread(str(disk_directory / "Disk_1_1.jpg"))
+        self.assertEqual(first_sheet.shape, (32, 40, 3))
+        self.assertEqual(second_sheet.shape, (8, 40, 3))
+        self.assertAlmostEqual(int(first_sheet[4, 4, 0]), 10, delta=3)
+        self.assertAlmostEqual(int(first_sheet[4, 36, 0]), 50, delta=3)
+        self.assertAlmostEqual(int(first_sheet[12, 4, 0]), 60, delta=3)
+        self.assertAlmostEqual(int(second_sheet[4, 4, 0]), 210, delta=3)
+        self.assertFalse((disk_directory / "Disk_1.jpg").exists())
+        self.assertFalse((disk_directory / "Disk_1_9.jpg").exists())
+
+    def test_osaka_final_images_are_excluded_from_disk_sheets(self):
+        self.write_angle(
+            7080,
+            "osaka",
+            "NUM3 円盤2: 初期角度=010度, 最終角度=020度, "
+            "あたり角度=030度, あたり数字=1",
+            "NUM4 円盤2: 初期角度=040度, 最終角度=050度, "
+            "あたり角度=060度, あたり数字=2",
+        )
+        picture_directory = self.evidence / "7080" / "PIC"
+        picture_directory.mkdir()
+        cv2.imwrite(
+            str(picture_directory / "NUM3_2E_000(030):[1].jpg"),
+            np.full((8, 8, 3), 40, dtype=np.uint8),
+        )
+        cv2.imwrite(
+            str(picture_directory / "NUM4_2E_000(060):[2].jpg"),
+            np.full((8, 8, 3), 200, dtype=np.uint8),
+        )
+
+        make_data(self.evidence, self.output)
+        self.assertEqual(
+            list((self.root / "DISK").glob("Disk_*.jpg")), []
+        )
 
     def test_angle_command_updates_after_each_analysis(self):
         videos = [self.evidence / str(number) / f"{number}.mp4" for number in (1, 2)]

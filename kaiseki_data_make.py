@@ -6,6 +6,9 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
+import cv2
+import numpy as np
+
 
 ANGLE_LINE_PATTERN = re.compile(
     r"^(NUM[34]) 円盤(\d+): 初期角度=(\d{3}|UNK)度, "
@@ -20,6 +23,9 @@ HEADER = (
     "あたり角度-初期角度", "立会者名1", "立会者名2",
 )
 FIRST_DRAW = 7080
+DISK_SHEET_COLUMNS = 5
+DISK_SHEET_ROWS = 4
+DISK_SHEET_PATTERN = re.compile(r"^Disk_\d+(?:_\d+)?\.jpg$")
 
 
 def read_angles(path):
@@ -64,6 +70,73 @@ def read_witnesses(database_path):
         connection.close()
 
 
+def final_crop_path(picture_directory, disk, hit, digit):
+    suffix = f"({hit}):[{digit}].jpg"
+    matches = [
+        path for path in picture_directory.glob(f"{disk}E_*.jpg")
+        if path.name.endswith(suffix)
+    ]
+    if len(matches) > 1:
+        raise ValueError(
+            f"Multiple final dial crops match No={picture_directory.parent.name}, "
+            f"disk={disk}"
+        )
+    return matches[0] if matches else None
+
+
+def write_disk_image_sheets(output_directory, disk_images):
+    output_directory.mkdir(parents=True, exist_ok=True)
+    images_by_disk = {}
+    for (disk, number), image_path in disk_images.items():
+        images_by_disk.setdefault(disk, []).append((number, image_path))
+
+    written_names = set()
+    images_per_sheet = DISK_SHEET_COLUMNS * DISK_SHEET_ROWS
+    for disk, images in sorted(images_by_disk.items()):
+        images.sort(key=lambda item: item[0])
+        for page, start in enumerate(range(0, len(images), images_per_sheet)):
+            page_images = []
+            for _, image_path in images[start:start + images_per_sheet]:
+                image = cv2.imread(str(image_path))
+                if image is None:
+                    raise OSError(f"Could not read final dial crop: {image_path}")
+                page_images.append(image)
+
+            cell_height, cell_width = page_images[0].shape[:2]
+            row_count = (
+                len(page_images) + DISK_SHEET_COLUMNS - 1
+            ) // DISK_SHEET_COLUMNS
+            sheet = np.zeros(
+                (row_count * cell_height, DISK_SHEET_COLUMNS * cell_width, 3),
+                dtype=page_images[0].dtype,
+            )
+            for index, image in enumerate(page_images):
+                if image.shape[:2] != (cell_height, cell_width):
+                    image = cv2.resize(
+                        image,
+                        (cell_width, cell_height),
+                        interpolation=(
+                            cv2.INTER_AREA
+                            if image.shape[0] > cell_height
+                            or image.shape[1] > cell_width
+                            else cv2.INTER_LINEAR
+                        ),
+                    )
+                row, column = divmod(index, DISK_SHEET_COLUMNS)
+                top, left = row * cell_height, column * cell_width
+                sheet[top:top + cell_height, left:left + cell_width] = image
+
+            name = f"Disk_{disk}_{page}.jpg"
+            output_path = output_directory / name
+            if not cv2.imwrite(str(output_path), sheet):
+                raise OSError(f"Could not write disk image sheet: {output_path}")
+            written_names.add(name)
+
+    for path in output_directory.iterdir():
+        if DISK_SHEET_PATTERN.fullmatch(path.name) and path.name not in written_names:
+            path.unlink()
+
+
 def make_data(evidence_root, output_path, database_path=None):
     evidence_root = Path(evidence_root)
     output_path = Path(output_path)
@@ -80,6 +153,7 @@ def make_data(evidence_root, output_path, database_path=None):
     previous_venue = None
     previous_records = {}
     last_tokyo = {}
+    disk_images = {}
     for path in angle_paths:
         number = int(path.parent.name)
         if number < FIRST_DRAW:
@@ -97,6 +171,13 @@ def make_data(evidence_root, output_path, database_path=None):
             reference = {}
 
         for (game, disk), (initial, final, hit, digit) in records.items():
+            if venue == "tokyo":
+                image_path = final_crop_path(
+                    path.parent / "PIC", disk, hit, digit
+                )
+                if image_path is not None:
+                    disk_images[disk, number] = image_path
+
             previous_final = reference.get((game, disk), ("UNK", "UNK"))[1]
             row = (
                 number, f"{game}-{disk}", digit, initial, final, hit,
@@ -127,6 +208,7 @@ def make_data(evidence_root, output_path, database_path=None):
         finally:
             if temporary_path is not None and temporary_path.exists():
                 temporary_path.unlink()
+    write_disk_image_sheets(output_path.parent / "DISK", disk_images)
     return sum(len(venue_rows) for venue_rows in rows.values())
 
 
